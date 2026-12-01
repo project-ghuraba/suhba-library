@@ -25,19 +25,19 @@ As-salāmu ʿalaykum wa raḥmatullāhi wa barakātuh.
 
 Aʿūdhu billāhi min ash-shayṭāni r-rajīm. Bismillāhi r-Raḥmāni r-Raḥīm. Aṣ-ṣalātu wa s-salāmu ʿalā Rasūlinā Muḥammadin Sayyidi l-awwalīna wa l-ākhirīn. Madad yā RasūlAllāh, madad yā Sādāti Aṣḥābi Rasūlillāh, madad yā Mashāyikhinā, dastūr yā Shaykh ʿAbdullāh al-Fā’iz ad-Dāghistānī, Shaykh Muḥammad Nāẓim al-Ḥaqqānī. Madad. Ṭarīqatunā aṣ-ṣuḥbah wa l-khayru fi l-jamʿiyyah.
 
-1 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**1 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 اعْزِلِ الْأَذَى عَنْ طَرِيقِ الْمُسْلِمِينَ
 
 Our Holy Prophet is saying, “Remove from the path of Muslims anything that would cause them harm.” Our Prophet ṣallAllāhu ʿalayhi wa-sallam commanded that whatever is on the path, whether it be stones, rubble, or other harmful things, be removed.
 
-2 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**2 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 أَمِطِ الْأَذَى عَنِ الطَّرِيقِ، فَإِنَّهُ لَكَ صَدَقَةٌ
 
 Our Holy Prophet is saying, “Remove harmful things and bad things from the road, for this is charity for you.” Our Prophet ṣallAllāhu ʿalayhi wa-sallam gives this order to all of us so that it will benefit us; it is a charity. Allah also gives reward for charity. Now some people say, “It’s on the road, what does it have to do with me!” They pass by it, and don’t touch it. However, if you remove it, you will attain the reward of charity and you will also gain thawāb.
 
-3 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**3 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 غَفَرَ اللَّهُ عَزَّ وَجَلَّ لِرَجُلٍ أَمَاطَ غُصْنَ شَوْكٍ عَنِ الطَّرِيقِ، مَا تَقَدَّمَ مِنْ ذَنْبِهِ وَمَا تَأَخَّرَ
 
@@ -49,19 +49,19 @@ Our Prophet ṣallAllāhu ʿalayhi wa-sallam told about this. This is the beauty
 
 Masha'Allah, Muslims and non-Muslims, those who pray and those who do not: act the same. As they say, wherever there are many people, there is dirt. That’s exactly what’s happening. People are acting like that. Our Holy Prophet talks about goodness in all his Ḥadīths from beginning to end. Even the one who says he is a Muslim does not act upon this!
 
-4 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**4 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 كَانَ عَلَى الطَّرِيقِ غُصْنُ شَجَرَةٍ يُؤْذِي النَّاسَ، فَأَمَاطَهَا رَجُلٌ، فَأُدْخِلَ الْجَنَّةَ
 
 Our Holy Prophet says, “There was a branch on the road that was causing harm to humanity. A man lifted it and was admitted to heaven because of this deed.” What a great benefit it is for a person, for his hereafter, that he protects people from evil and harm. He becomes from the people of paradise, says our Prophet ṣallAllāhu ʿalayhi wa-sallam. Just because he moved a branch out of the way.
 
-5 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**5 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 لَقَدْ رَأَيْتُ رَجُلًا يَتَقَلَّبُ فِي الْجَنَّةِ؛ فِي شَجَرَةٍ قَطَعَهَا مِنْ ظَهْرِ الطَّرِيقِ، كَانَتْ تُؤْذِي النَّاسَ
 
 Our Holy Prophet says, “I saw a person who cut down a tree on the road that disturbed people, swimming among the blessings in heaven,” says our Prophet ṣallAllāhu ʿalayhi wa-sallam. His deed is that much [precious] that our Prophet ṣallAllāhu ʿalayhi wa-sallam saw that person; because he sees everything of the hereafter. Just because he cut down the tree hanging over the road so that people could pass by comfortably, he reached the gardens of Paradise, said our Prophet ṣallAllāhu ʿalayhi wa-sallam.
 
-6 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**6 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 مَرَّ رَجُلٌ بِغُصْنِ شَجَرَةٍ عَلَى ظَهْرِ طَرِيقٍ، فَقَالَ: وَاللَّهِ لَأُنَحِّيَنَّ هَذَا عَنِ الْمُسْلِمِينَ، لَا يُؤْذِيهِمْ، فَأُدْخِلَ الْجَنَّةَ
 
@@ -71,13 +71,13 @@ He said, “Wallah, I swear to God, I will move this tree to one side of the roa
 
 For this reason, our Prophet ṣallAllāhu ʿalayhi wa-sallam says, “For this reason, he will be admitted to heaven, he has become from the people of Paradise.”
 
-7 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**7 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 مَنْ أَخْرَجَ مِنْ طَرِيقِ الْمُسْلِمِينَ شَيْئًا يُؤْذِيهِمْ، كَتَبَ اللَّهُ لَهُ بِهِ حَسَنَةً، وَمَنْ كَتَبَ لَهُ عِنْدَهُ حَسَنَةً، أَدْخَلَهُ اللَّهُ بِهَا الْجَنَّةَ
 
 Our Holy Prophet is saying, “Whoever removes something that causes harm from the path of Muslims, Allah writes a reward for him. Whoever Allah writes a reward for, he will enter him into Heaven with that reward.” Allah ʿAzza wa Jalla gives people opportunities so that they can enter Heaven. It also becomes a service to others, a service to people.
 
-8 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**8 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 مَنْ أَمَاطَ أَذًى عَنْ طَرِيقِ الْمُسْلِمِينَ كُتِبَ لَهُ حَسَنَةٌ، وَمَنْ تَقُبِّلَتْ مِنْهُ حَسَنَةٌ دَخَلَ الْجَنَّةَ
 
@@ -85,13 +85,13 @@ Our Holy Prophet is saying, “Whoever removes something that harms Muslims from
 
 “Whoever has a reward or good deed accepted, that person will enter heaven.” So everything a person does isn’t definitely going to be accepted. But this will definitely be accepted that the person will receive the reward of that good deed and will go to heaven because of that good deed.
 
-9 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**9 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 مَنْ رَفَعَ حَجَرًا مِنَ الطَّرِيقِ كُتِبَتْ لَهُ حَسَنَةٌ، وَمَنْ كَانَتْ لَهُ حَسَنَةٌ دَخَلَ الْجَنَّةَ
 
 Our Holy Prophet is saying, “Whoever removes a stone that causes harm on the road will receive a reward, and whoever has a reward will enter heaven.”
 
-10 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:
+**10 - Qala Rasulullah ṣallAllahu ʿalayhi wa-sallam [The Messenger of Allah (peace be upon him) says]:**
 
 نَحِّ الْأَذَى عَنْ طَرِيقِ الْمُسْلِمِينَ
 
