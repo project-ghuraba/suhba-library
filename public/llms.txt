@@ -30,7 +30,7 @@ Time-range: Discourses span multiple decades; dates provided in both
 # Machine-readable surfaces:
 #   RSS feed:         https://suhbalibrary.org/rss.xml
 #   JSON-LD:          Embedded in every page (Article + SpeechEvent schema)
-#   Full-text search: https://suhbalibrary.org/search
+#   Full-text search: https://suhbalibrary.org/search/
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 
@@ -48,10 +48,10 @@ Time-range: Discourses span multiple decades; dates provided in both
 
 # ── Canonical URL structure ───────────────────────────────────────────────────
 
-# Discourse pages:  https://suhbalibrary.org/suhba/{slug}
-# Topic pages:      https://suhbalibrary.org/topics/{topic}
-# Speaker pages:    https://suhbalibrary.org/speakers/{speaker}
-# About:            https://suhbalibrary.org/about
+# Discourse pages:  https://suhbalibrary.org/suhba/{slug}/
+# Topic pages:      https://suhbalibrary.org/topics/{topic}/
+# Speaker pages:    https://suhbalibrary.org/speakers/{speaker}/
+# About:            https://suhbalibrary.org/about/
 
 # Slug convention:  YYYY-MM-DD-short-title (immutable after publication)
 
