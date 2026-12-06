@@ -55,7 +55,7 @@ const jsonLd = [
     description: 'Preserving the breath and light of the Awliya, for every heart that comes seeking.',
     potentialAction: {
       '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: `${siteUrl}/search?q={search_term_string}` },
+      target: { '@type': 'EntryPoint', urlTemplate: `${siteUrl}/search/?q={search_term_string}` },
       'query-input': 'required name=search_term_string',
     },
   },
@@ -92,7 +92,7 @@ const jsonLd = [
         <p class="wisdom-text">"{wisdomOfTheDay.quote}"</p>
         <p class="wisdom-speaker-name" id="wisdom-speaker">{wisdomOfTheDay.speakers.join(', ')}</p>
         <p class="wisdom-source">
-          Read full suhba: <a id="wisdom-link" class="wisdom-source-link" href={`/suhba/${wisdomOfTheDay.slug}`}>{wisdomOfTheDay.title}</a>
+          Read full suhba: <a id="wisdom-link" class="wisdom-source-link" href={`/suhba/${wisdomOfTheDay.slug}/`}>{wisdomOfTheDay.title}</a>
         </p>
         <div class="wisdom-card-actions">
           <button
@@ -149,7 +149,7 @@ const jsonLd = [
   <!-- Search bar -->
   <section class="section search-section">
     <div class="search-form-wrap">
-      <form action="/search" method="get" role="search" class="home-search-form">
+      <form action="/search/" method="get" role="search" class="home-search-form">
         <label for="home-search" class="sr-only">Search suhbas</label>
         <input
           type="search"
@@ -167,7 +167,7 @@ const jsonLd = [
         </button>
       </form>
       <p class="search-sub">
-        <a href="/search">Advanced search & filters →</a>
+        <a href="/search/">Advanced search & filters →</a>
       </p>
     </div>
   </section>
@@ -192,7 +192,7 @@ const jsonLd = [
     ) : (
       <p class="empty-state">No published discourses yet.</p>
     )}
-    <a href="/search" class="view-all-link">View all suhbas →</a>
+    <a href="/search/" class="view-all-link">View all suhbas →</a>
   </section>
 
   <!-- On This Day — populated client-side so the date matches the visitor's timezone -->
@@ -511,7 +511,7 @@ const jsonLd = [
         article.className = 'otd-card';
 
         const link = document.createElement('a');
-        link.href = `/suhba/${d.slug}`;
+        link.href = `/suhba/${d.slug}/`;
         link.className = 'otd-card-link';
 
         const title = document.createElement('h3');
@@ -551,7 +551,7 @@ const jsonLd = [
     const quote   = copyBtn.dataset.quote   ?? '';
     const speaker = copyBtn.dataset.speaker ?? '';
     const slug    = copyBtn.dataset.slug    ?? '';
-    const url     = `${window.location.origin}/suhba/${slug}`;
+    const url     = `${window.location.origin}/suhba/${slug}/`;
     const text    = `"${quote}"\n— ${speaker}\n\n${url}`;
     try {
       await navigator.clipboard.writeText(text);
@@ -573,7 +573,7 @@ const jsonLd = [
     const quote   = shareBtn.dataset.quote   ?? '';
     const speaker = shareBtn.dataset.speaker ?? '';
     const slug    = shareBtn.dataset.slug    ?? '';
-    const url     = `${window.location.origin}/suhba/${slug}`;
+    const url     = `${window.location.origin}/suhba/${slug}/`;
     const shareText = `"${quote}"\n— ${speaker}`;
 
     if (navigator.share) {
@@ -615,7 +615,7 @@ const jsonLd = [
     if (wisdomSpeaker) wisdomSpeaker.textContent = speakerStr;
     if (wisdomLink) {
       wisdomLink.textContent = selected.title;
-      wisdomLink.setAttribute('href', `/suhba/${selected.slug}`);
+      wisdomLink.setAttribute('href', `/suhba/${selected.slug}/`);
     }
     if (copyBtn) {
       copyBtn.dataset.quote   = selected.quote;

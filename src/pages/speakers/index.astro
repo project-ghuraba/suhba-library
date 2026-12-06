@@ -65,7 +65,7 @@ const speakers = await Promise.all(
 
       <div class="speakers-list">
         {speakers.map(({ name, count, slug, avatar }) => (
-          <a href={`/speakers/${slug}`} class="speaker-row">
+          <a href={`/speakers/${slug}/`} class="speaker-row">
             {avatar ? (
               <img
                 src={avatar}

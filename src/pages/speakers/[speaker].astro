@@ -150,7 +150,7 @@ const discourseCount = speakerDiscourses.length;
 
       <!-- Breadcrumb -->
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/speakers" class="breadcrumb-link">← All Speakers</a>
+        <a href="/speakers/" class="breadcrumb-link">← All Speakers</a>
       </nav>
 
       <!-- Speaker header -->
@@ -234,7 +234,7 @@ const discourseCount = speakerDiscourses.length;
         </h2>
         {discourseCount > 0 ? (
           <a
-            href={`/search?speaker=${encodeURIComponent(speakerName)}`}
+            href={`/search/?speaker=${encodeURIComponent(speakerName)}`}
             class="view-all-btn"
           >
             View all suhbas →

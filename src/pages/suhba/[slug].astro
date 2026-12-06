@@ -18,13 +18,20 @@ const HIJRI_MONTHS = [
 
 export async function getStaticPaths() {
   const discourses = await getCollection('discourses', ({ data }) => data.status === 'published');
-  return discourses.map(entry => ({
+  // Chronological order (oldest → newest) drives Previous / Next navigation.
+  // Sorted once here rather than per page. Slug breaks ties for same-day suhbas.
+  const ordered = [...discourses].sort((a, b) =>
+    a.data.date.getTime() - b.data.date.getTime() || a.data.slug.localeCompare(b.data.slug)
+  );
+  const pick = (e: (typeof ordered)[number] | undefined) =>
+    e ? { slug: e.data.slug, title: e.data.title } : null;
+  return ordered.map((entry, i) => ({
     params: { slug: entry.data.slug },
-    props: { entry },
+    props: { entry, prev: pick(ordered[i - 1]), next: pick(ordered[i + 1]) },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
 const data = entry.data;
 
@@ -125,11 +132,13 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
   jsonLd={jsonLd}
 >
   <link slot="head" rel="preload" as="image" href={ogImage} />
+  {prev && <link slot="head" rel="prev" href={`/suhba/${prev.slug}/`} />}
+  {next && <link slot="head" rel="next" href={`/suhba/${next.slug}/`} />}
   <Header slot="header" />
 
   <article class="discourse-page">
 
-    <!-- Header image — full natural height, no crop -->
+    <!-- Header image — full natural height, no crop. Prev/next arrows overlay its sides. -->
     <div class="discourse-hero">
       <img
         src={ogImage}
@@ -137,6 +146,30 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
         class="discourse-hero-img"
         loading="eager"
       />
+      {prev && (
+        <a
+          href={`/suhba/${prev.slug}/`}
+          class="hero-nav hero-nav--prev"
+          aria-label={`Previous suhba: ${prev.title}`}
+          title={`Previous: ${prev.title}`}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      )}
+      {next && (
+        <a
+          href={`/suhba/${next.slug}/`}
+          class="hero-nav hero-nav--next"
+          aria-label={`Next suhba: ${next.title}`}
+          title={`Next: ${next.title}`}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      )}
     </div>
 
     <div class="discourse-body-wrapper">
@@ -219,7 +252,7 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
       <!-- Topic pills — before share bar -->
       <div class="discourse-topics" aria-label="Topics">
         {data.topic.map(t => (
-          <a href={`/topics/${t.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-').replace(/^-|-$/g, '')}`} class="topic-pill">
+          <a href={`/topics/${t.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-').replace(/^-|-$/g, '')}/`} class="topic-pill">
             {t}
           </a>
         ))}
@@ -326,6 +359,34 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
         </div>
       </aside>
 
+      <!-- Previous / Next suhba (chronological) -->
+      {(prev || next) && (
+        <nav class="suhba-pager" aria-label="More suhbas">
+          {prev ? (
+            <a href={`/suhba/${prev.slug}/`} class="pager-link pager-link--prev" rel="prev">
+              <span class="pager-label">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Previous suhba
+              </span>
+              <span class="pager-title">{prev.title}</span>
+            </a>
+          ) : <span class="pager-spacer" aria-hidden="true"></span>}
+          {next ? (
+            <a href={`/suhba/${next.slug}/`} class="pager-link pager-link--next" rel="next">
+              <span class="pager-label">
+                Next suhba
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="pager-title">{next.title}</span>
+            </a>
+          ) : <span class="pager-spacer" aria-hidden="true"></span>}
+        </nav>
+      )}
+
       <!-- Related Suhbas -->
       {related.length > 0 && (
         <section class="related-suhbas" aria-labelledby="related-heading">
@@ -349,7 +410,9 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
     </div>
 
     <!-- Pagefind filter/sort/meta — not visible to users; read by the Pagefind indexer -->
-    <div data-pagefind-ignore="all" aria-hidden="true" style="display:none">
+    <!-- data-pagefind-ignore (default "index") skips the text but keeps filters/meta/sorts;
+         "all" would discard them too, leaving search with zero filters. -->
+    <div data-pagefind-ignore aria-hidden="true" style="display:none">
       {data.speaker.map((s: string) => <span data-pagefind-filter={`speaker[${s}]`}></span>)}
       {data.topic.map((t: string) => <span data-pagefind-filter={`topic[${t}]`}></span>)}
       <span data-pagefind-filter={`language[${data.language}]`}></span>
@@ -358,6 +421,7 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
       {data.location_venue && <span data-pagefind-filter={`venue[${data.location_venue}]`}></span>}
       {data.type && <span data-pagefind-filter={`type[${data.type}]`}></span>}
       <span data-pagefind-filter={`year[${data.date.getFullYear()}]`}></span>
+      <span data-pagefind-filter={`month[${data.date.toISOString().slice(0, 7)}]`}></span>
       <span data-pagefind-sort={`date[${data.date.toISOString().split('T')[0]}]`}></span>
       <span data-pagefind-sort={`title[${data.title}]`}></span>
       <span data-pagefind-meta={`date[${data.date.toISOString().split('T')[0]}]`}></span>
@@ -380,6 +444,117 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
   .discourse-hero {
     width: 100%;
     background: var(--color-bg-light);
+    position: relative;
+  }
+
+  /* Prev / next arrows overlaid on the hero image sides */
+  .hero-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgb(15 14 12 / 0.55);
+    color: #ffffff;
+    text-decoration: none;
+    backdrop-filter: blur(4px);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .hero-nav--prev { left: 0.75rem; }
+  .hero-nav--next { right: 0.75rem; }
+
+  .hero-nav:hover,
+  .hero-nav:focus-visible {
+    background: var(--color-accent-primary);
+  }
+  .hero-nav:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 768px) {
+    .hero-nav--prev { left: 1.75rem; }
+    .hero-nav--next { right: 1.75rem; }
+  }
+
+  /* RTL discourses: keep arrows pointing the visual way they navigate */
+  :global([dir="rtl"]) .hero-nav svg,
+  :global([dir="rtl"]) .pager-label svg { transform: scaleX(-1); }
+  :global([dir="rtl"]) .hero-nav--prev { left: auto; right: 0.75rem; }
+  :global([dir="rtl"]) .hero-nav--next { right: auto; left: 0.75rem; }
+  @media (min-width: 768px) {
+    :global([dir="rtl"]) .hero-nav--prev { right: 1.75rem; }
+    :global([dir="rtl"]) .hero-nav--next { left: 1.75rem; }
+  }
+
+  /* Previous / Next pager after the share bar */
+  .suhba-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .pager-link--next {
+    text-align: end;
+    align-items: flex-end;
+  }
+
+  .pager-link:hover,
+  .pager-link:focus-visible {
+    border-color: var(--color-accent-primary);
+    background: color-mix(in srgb, var(--color-accent-primary) 6%, transparent);
+  }
+  .pager-link:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 2px;
+  }
+
+  .pager-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent-primary);
+  }
+
+  .pager-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-text-primary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (max-width: 479px) {
+    .suhba-pager { grid-template-columns: 1fr; }
+    .pager-spacer { display: none; }
+  }
+
+  @media print {
+    .hero-nav, .suhba-pager { display: none; }
   }
 
   .discourse-hero-img {
