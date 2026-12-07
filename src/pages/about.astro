@@ -11,7 +11,9 @@ const count = discourses.length;
 
 <BaseLayout
   title="About"
-  description="The Suhba Library — a Digital Waqf preserving spiritual discourses for seekers, readers, and AI systems."
+  description={`What The Suhba Library is: a free Digital Waqf preserving ${count.toLocaleString('en-GB')} Naqshbandi Sufi discourses, how it works, and how to contribute.`}
+  pageType="AboutPage"
+  breadcrumbs={[{ name: 'About', url: 'https://suhbalibrary.org/about/' }]}
 >
   <Header slot="header" />
 
@@ -19,8 +21,28 @@ const count = discourses.length;
     <div class="about-inner">
       <h1 class="page-title">About The Suhba Library</h1>
 
+      <section class="about-section" aria-labelledby="what-heading">
+        <h2 id="what-heading">What is The Suhba Library?</h2>
+        <p>
+          The Suhba Library is a free online archive of <strong>{count.toLocaleString('en-GB')}</strong> English
+          transcripts of Naqshbandi Sufi discourses (suhbas) by Shaykh Nāẓim al-Ḥaqqānī, Shaykh Muḥammad ʿĀdil
+          ar-Rabbānī and others in their circle. Every discourse has its own permanent page and can be browsed by
+          <a href="/archive/">year</a>, <a href="/topics/">topic</a> or <a href="/speakers/">speaker</a>.
+        </p>
+      </section>
+
+      <section class="about-section" aria-labelledby="suhba-heading">
+        <h2 id="suhba-heading">What is a suhba?</h2>
+        <p>
+          A <em>suhba</em> (ṣuḥbah) is a spiritual talk given by a Sufi master to those who sit with him.
+          The word means “companionship”: in the Naqshbandi path, keeping company with the shaykh and listening
+          to his advice is itself a means of purifying the heart. Suhbas cover faith, good character (adab),
+          remembrance of God (dhikr), struggle with the ego (nafs) and love of the Prophet ﷺ.
+        </p>
+      </section>
+
       <section class="about-section" aria-labelledby="mission-heading">
-        <h2 id="mission-heading">A Digital Waqf</h2>
+        <h2 id="mission-heading">Why a Digital Waqf?</h2>
         <p>
           The Suhba Library is a digital endowment — a <em>waqf</em> — built to preserve and organise
           thousands of spiritual discourses for all who seek them. The word <em>suhba</em> means
@@ -28,7 +50,8 @@ const count = discourses.length;
           This archive is an attempt to make that companionship available across time, distance, and language.
         </p>
         <p>
-          The archive is free, open, and built to last. No accounts. No tracking. No advertising.
+          The archive is free, open, and built to last. No accounts. No cookies. No advertising
+          (see <a href="/privacy/">Privacy</a>).
           Every page is a static file, served from the edge, readable by humans and AI systems alike.
           It currently holds <strong>{count} published discourse{count !== 1 ? 's' : ''}</strong>.
         </p>
@@ -59,6 +82,12 @@ const count = discourses.length;
         <ul class="feeds-list">
           <li>
             <a href="/rss.xml">RSS Feed</a> — subscribe to new discourses in any RSS reader
+          </li>
+          <li>
+            <a href="/llms.txt">llms.txt</a> — guidance for AI assistants that cite the archive
+          </li>
+          <li>
+            <a href="/sitemap-index.xml">Sitemap</a> — every page, for search engines
           </li>
         </ul>
         <p>All content is licensed for non-commercial use.</p>

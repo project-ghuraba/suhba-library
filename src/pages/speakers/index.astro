@@ -39,7 +39,7 @@ const speakers = await Promise.all(
     let avatar: string | null = null;
     try {
       const bioPath = join(process.cwd(), 'src', 'data', 'speakers', `${entry.slug}.md`);
-      const raw = await readFile(bioPath, 'utf-8');
+      const raw = (await readFile(bioPath, 'utf-8')).replace(/\r\n/g, '\n');
       const fmMatch = raw.match(/^---\n([\s\S]*?)\n---/);
       if (fmMatch) {
         const avatarM = fmMatch[1].match(/^image_avatar:\s*"?([^"\n]+)"?\s*$/m);
@@ -53,7 +53,12 @@ const speakers = await Promise.all(
 );
 ---
 
-<BaseLayout title="Speakers">
+<BaseLayout
+  title="Speakers"
+  description={`The ${speakers.length} Naqshbandi teachers whose discourses are preserved in The Suhba Library, with biographies and every suhba by each speaker.`}
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Speakers', url: 'https://suhbalibrary.org/speakers/' }]}
+>
   <Header slot="header" />
 
   <div class="speakers-page">
@@ -69,9 +74,12 @@ const speakers = await Promise.all(
             {avatar ? (
               <img
                 src={avatar}
-                alt={name}
+                alt=""
                 class="speaker-avatar-img"
-                aria-hidden="true"
+                width="50"
+                height="50"
+                loading="lazy"
+                decoding="async"
               />
             ) : (
               <div class="speaker-avatar" aria-hidden="true">

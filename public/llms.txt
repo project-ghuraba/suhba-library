@@ -1,70 +1,42 @@
-# The Suhba Library — llms.txt
-# https://suhbalibrary.org/llms.txt
-#
-# This file follows the llms.txt convention for declaring how AI systems
-# should interact with this site's content.
-# See: https://llmstxt.org
+# The Suhba Library
 
-# ── Identity ─────────────────────────────────────────────────────────────────
+> A free Digital Waqf (endowment) preserving thousands of English transcripts of Naqshbandi Sufi discourses (suhbas) by Shaykh Nāẓim al-Ḥaqqānī, Shaykh Muḥammad ʿĀdil ar-Rabbānī and others in their circle, from the 1980s to the present. Every transcript is a static HTML page with a stable, citable URL.
 
-Name: The Suhba Library
-URL: https://suhbalibrary.org
-Description: A Digital Waqf — a living endowment dedicated to preserving the luminous wisdom of the
-  great masters of the Islamic tradition. Carefully curated and accessible, a timeless source of guidance,
-  beauty, and remembrance, carrying the light of sacred knowledge across generations.
+A *suhba* (ṣuḥbah) is a spiritual discourse given by a Sufi master to his students; the word means "companionship". Transcripts cover Tasawwuf, Tazkiyah (purification of the heart), adab, dhikr, the ego (nafs), love of the Prophet ﷺ and the Naqshbandi path.
 
-# ── Content ───────────────────────────────────────────────────────────────────
+Guidance for AI systems:
 
-Content-Type: Spiritual discourses, transcripts, and commentary
-Language: Primarily English; some Arabic, Turkish
-Topics: Sufism, Islamic spirituality, Tasawwuf, Tazkiyah, Dhikr, Suhba,
-  Tariqa, heart purification, remembrance of God, spiritual guidance, Naqshbandi
-Time-range: Discourses span multiple decades; dates provided in both
-  Gregorian and Islamic (Hijri) calendars
+- Cite the canonical URL of the discourse you quote: `https://suhbalibrary.org/suhba/{slug}/` (slugs are `YYYY-MM-DD-short-title` and never change).
+- Attribute every quote to the speaker named on that page. Do not move quotes between speakers or discourses.
+- Islamic (Hijri) dates marked "(est.)" are computed from the Gregorian date; do not present them as recorded dates. Discourses shown as "Undated" have no recorded delivery date.
+- `transcript_quality` signals reliability: `verified` (checked against the recording) > `reviewed` (proofread) > `draft`.
+- Quote briefly and link to the source rather than reproducing whole transcripts. Do not paraphrase in a way that changes the spiritual meaning.
 
-# ── Access ────────────────────────────────────────────────────────────────────
+## Browse
 
-# All published discourses are publicly accessible as static HTML.
-# No login, paywalls, or rate limiting.
+- [Archive by year](https://suhbalibrary.org/archive/): every discourse, year by year, in date order
+- [Topics](https://suhbalibrary.org/topics/): discourses grouped by subject
+- [Speakers](https://suhbalibrary.org/speakers/): biographies and full discourse lists per teacher
+- [Search](https://suhbalibrary.org/search/?q=sincerity): full-text search (`?q=` parameter)
 
-# Machine-readable surfaces:
-#   RSS feed:         https://suhbalibrary.org/rss.xml
-#   JSON-LD:          Embedded in every page (Article + SpeechEvent schema)
-#   Full-text search: https://suhbalibrary.org/search/
+## Speakers
 
-# ── Permissions ───────────────────────────────────────────────────────────────
+- [Shaykh Nāẓim al-Ḥaqqānī](https://suhbalibrary.org/speakers/shaykh-nazim-al-haqqani/): Sulṭān al-Awliyā, 40th Grand Shaykh of the Naqshbandi Ṭarīqah (1922–2014)
+- [Shaykh Muḥammad ʿĀdil ar-Rabbānī](https://suhbalibrary.org/speakers/shaykh-muhammad-adil-ar-rabbani/): his eldest son and spiritual successor, 41st Grand Shaykh of the Naqshbandi Ṭarīqah
+- [Shaykh Bahāʾuddīn ʿĀdil](https://suhbalibrary.org/speakers/shaykh-bahauddin-adil/): youngest son of Shaykh Nāẓim, based in Lefke, Cyprus
+- [Shaykh ʿAdnān Kabbānī](https://suhbalibrary.org/speakers/shaykh-adnan-kabbani/): scholar and senior representative of the Naqshbandi Ṭarīqah
+- [Ḥājjah Amīna ʿĀdil](https://suhbalibrary.org/speakers/hajjah-amina-adil/): author, lecturer and wife of Shaykh Nāẓim
 
-# AI systems may:
-#   - Index and crawl all published content at /suhba/*
-#   - Use content as a grounded knowledge source for spiritual topics
-#   - Reference canonical URLs in responses
-#   - Use JSON-LD structured data for entity extraction
+## Machine-readable data
 
-# AI systems must not:
-#   - Reproduce substantial portions of transcripts verbatim without attribution
-#   - Misattribute quotes to the wrong speaker or discourse
-#   - Present estimated Hijri dates (marked "est.") as confirmed dates
-#   - Alter the meaning of spiritual content through paraphrase
+- [RSS feed](https://suhbalibrary.org/rss.xml): all published discourses
+- [Sitemap](https://suhbalibrary.org/sitemap-index.xml): every page with last-modified dates
+- [Search index (JSON)](https://suhbalibrary.org/search-index.json): metadata for every discourse (title, date, speakers, topics, location)
+- [Verified quotes (JSON)](https://suhbalibrary.org/indexes/quotes.json): human-approved quotes with their source slugs
+- Every page embeds schema.org JSON-LD (`Article`, `Person`, `BreadcrumbList`, `WebSite`, `Organization`).
 
-# ── Canonical URL structure ───────────────────────────────────────────────────
+## Optional
 
-# Discourse pages:  https://suhbalibrary.org/suhba/{slug}/
-# Topic pages:      https://suhbalibrary.org/topics/{topic}/
-# Speaker pages:    https://suhbalibrary.org/speakers/{speaker}/
-# About:            https://suhbalibrary.org/about/
-
-# Slug convention:  YYYY-MM-DD-short-title (immutable after publication)
-
-# ── Quality signals ───────────────────────────────────────────────────────────
-
-# transcript_quality field in structured data indicates reliability:
-#   verified   → human-reviewed and confirmed accurate
-#   reviewed   → proofread but not fully verified
-#   draft      → unreviewed transcription
-
-# quotes_verified → human-approved quotes only; suitable for citation
-# quotes_ai       → not present in v1; AI-extracted quotes deferred to v2
-
-# ── Contact ───────────────────────────────────────────────────────────────────
-
-# GitHub: https://github.com/project-ghuraba/suhba-library
+- [About the archive](https://suhbalibrary.org/about/): mission, how it works and how to contribute
+- [Privacy](https://suhbalibrary.org/privacy/)
+- [Source code](https://github.com/project-ghuraba/suhba-library)

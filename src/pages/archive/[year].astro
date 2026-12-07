@@ -1,0 +1,209 @@
+---
+// src/pages/archive/[year].astro
+// Every published suhba from one year, grouped by month (compact list to
+// keep HTML well under the 100 KB page budget even for 350+ entries).
+
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const discourses = await getCollection('discourses', ({ data }) => data.status === 'published');
+  const byYear = new Map<string, typeof discourses>();
+  for (const d of discourses) {
+    const y = d.data.date.getUTCFullYear();
+    const key = y === 1900 ? 'undated' : String(y);
+    if (!byYear.has(key)) byYear.set(key, []);
+    byYear.get(key)!.push(d);
+  }
+  const keys = [...byYear.keys()].filter(k => k !== 'undated').sort();
+  return [...byYear.entries()].map(([year, items]) => {
+    const i = keys.indexOf(year);
+    return {
+      params: { year },
+      props: {
+        items: items
+          .sort((a, b) => a.data.date.getTime() - b.data.date.getTime() || a.data.title.localeCompare(b.data.title))
+          .map(d => ({
+            slug: d.data.slug,
+            title: d.data.title,
+            date: d.data.date.toISOString().slice(0, 10),
+            speaker: d.data.speaker.join(', '),
+          })),
+        prevYear: i > 0 ? keys[i - 1] : null,
+        nextYear: i >= 0 && i < keys.length - 1 ? keys[i + 1] : null,
+      },
+    };
+  });
+}
+
+const { year } = Astro.params;
+const { items, prevYear, nextYear } = Astro.props;
+const SITE = 'https://suhbalibrary.org';
+const isUndated = year === 'undated';
+const label = isUndated ? 'Undated suhbas' : `Suhbas from ${year}`;
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const groups = new Map<string, typeof items>();
+for (const it of items) {
+  const key = isUndated ? 'Undated' : MONTHS[Number(it.date.slice(5, 7)) - 1];
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key)!.push(it);
+}
+
+const speakers = [...new Set(items.flatMap(i => i.speaker.split(', ')))].slice(0, 2).join(' and ');
+const description = isUndated
+  ? `${items.length} suhbas in The Suhba Library whose delivery date is not recorded, with talks by ${speakers}.`
+  : `All ${items.length} suhbas delivered in ${year}, month by month, with discourses by ${speakers}. Read the full transcripts free in The Suhba Library.`;
+
+const fmt = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+};
+
+const jsonLd = {
+  '@type': 'ItemList',
+  '@id': `${SITE}/archive/${year}/#list`,
+  name: label,
+  numberOfItems: items.length,
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+};
+---
+
+<BaseLayout
+  title={label}
+  description={description}
+  pageType="CollectionPage"
+  breadcrumbs={[
+    { name: 'Archive', url: `${SITE}/archive/` },
+    { name: isUndated ? 'Undated' : String(year), url: `${SITE}/archive/${year}/` },
+  ]}
+  jsonLd={jsonLd}
+>
+  <Header slot="header" />
+
+  <div class="year-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/archive/">← All years</a>
+    </nav>
+
+    <h1 class="page-title">{label}</h1>
+    <p class="page-subtitle">{items.length} suhba{items.length !== 1 ? 's' : ''}</p>
+
+    {!isUndated && groups.size > 1 && (
+      <nav class="month-jump" aria-label="Jump to month">
+        {[...groups.keys()].map(m => <a href={`#${m.toLowerCase()}`}>{m.slice(0, 3)}</a>)}
+      </nav>
+    )}
+
+    {[...groups.entries()].map(([month, list]) => (
+      <section class="month" aria-labelledby={isUndated ? undefined : month.toLowerCase()}>
+        {!isUndated && <h2 class="month-heading" id={month.toLowerCase()}>{month} {year}</h2>}
+        <ol class="suhba-list">
+          {list.map(it => (
+            <li>
+              {!isUndated && <time datetime={it.date}>{fmt(it.date)}</time>}
+              <a href={`/suhba/${it.slug}/`}>{it.title}</a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    {(prevYear || nextYear) && (
+      <nav class="year-pager" aria-label="Other years">
+        {prevYear ? <a href={`/archive/${prevYear}/`} rel="prev">← {prevYear}</a> : <span></span>}
+        {nextYear ? <a href={`/archive/${nextYear}/`} rel="next">{nextYear} →</a> : <span></span>}
+      </nav>
+    )}
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .year-page {
+    max-width: 850px;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .breadcrumb a:hover { color: var(--color-accent-primary); }
+  .page-title {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.25rem;
+  }
+  .page-subtitle { color: var(--color-text-secondary); margin: 0 0 1.25rem; }
+  .month-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 1.5rem;
+  }
+  .month-jump a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.375rem;
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.85rem;
+  }
+  .month-jump a:hover { border-color: var(--color-accent-primary); }
+  .month-heading {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 2rem 0 0.5rem;
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .suhba-list { list-style: none; padding: 0; margin: 0; }
+  .suhba-list li {
+    display: flex;
+    gap: 0.875rem;
+    align-items: baseline;
+    padding-block: 0.25rem;
+  }
+  .suhba-list time {
+    flex: 0 0 3.75rem;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .suhba-list a {
+    display: inline-block;
+    padding-block: 0.3rem;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  .suhba-list a:hover,
+  .suhba-list a:focus-visible { color: var(--color-accent-primary); text-decoration: underline; }
+  .year-pager {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2.5rem;
+  }
+  .year-pager a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-accent-primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+</style>

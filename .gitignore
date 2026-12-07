@@ -5,7 +5,11 @@ dist
 
 # Daily fix ups
 ToDoList.md
+master_website_audit_plan_checklist.md
 
 # local instruction files
 CLAUDE.md
 docs
+
+# Wrangler local dev state
+.wrangler/

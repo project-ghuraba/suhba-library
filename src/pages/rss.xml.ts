@@ -4,10 +4,14 @@
 
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { getMissingImages } from '../lib/r2-images';
 
 export const GET: APIRoute = async ({ site }) => {
   const discourses = await getCollection('discourses', ({ data }) => data.status === 'published');
   discourses.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+  // Only advertise header images that actually exist on R2
+  const missing = await getMissingImages(discourses.map(d => d.data.image ?? ''));
 
   const siteUrl = site?.toString().replace(/\/$/, '') ?? 'https://suhbalibrary.org';
 
@@ -26,10 +30,10 @@ export const GET: APIRoute = async ({ site }) => {
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${pubDate}</pubDate>
-      <author><![CDATA[${speakers}]]></author>
+      <dc:creator><![CDATA[${speakers}]]></dc:creator>
       <description><![CDATA[${description}]]></description>
       ${d.data.topic.map(t => `<category><![CDATA[${t}]]></category>`).join('\n      ')}
-      ${d.data.image ? `<enclosure url="${d.data.image}" type="image/jpeg" length="0" />` : ''}
+      ${d.data.image && !missing.has(d.data.image) ? `<enclosure url="${d.data.image}" type="image/jpeg" length="0" />` : ''}
     </item>`.trim();
   }).join('\n\n  ');
 
@@ -37,14 +41,14 @@ export const GET: APIRoute = async ({ site }) => {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>The Suhba Library</title>
-    <link>${siteUrl}</link>
-    <description>A Digital Waqf — preserving thousands of spiritual discourses for seekers, readers, and AI systems.</description>
+    <link>${siteUrl}/</link>
+    <description>A free Digital Waqf archive of Naqshbandi Sufi discourses (suhbas) by Shaykh Nazim al-Haqqani and his circle.</description>
     <language>en</language>
     <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml" />
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <generator>Astro</generator>
     <image>
-      <url>https://r2.suhbalibrary.org/og-default.jpg</url>
+      <url>https://suhbalibrary.org/icon-512.png</url>
       <title>The Suhba Library</title>
       <link>${siteUrl}</link>
     </image>

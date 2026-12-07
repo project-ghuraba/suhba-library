@@ -11,6 +11,8 @@ import Footer from '../components/layout/Footer.astro';
 
 <BaseLayout
   title="Search the collection"
+  pageType="SearchResultsPage"
+  breadcrumbs={[{ name: 'Search', url: 'https://suhbalibrary.org/search/' }]}
   description="Browse and search thousands of spiritual discourses by Shaykh Nazim al-Haqqani and the Naqshbandi masters. Filter by speaker, topic, language, country, and date."
 >
   <Header slot="header" />
@@ -79,19 +81,19 @@ import Footer from '../components/layout/Footer.astro';
       <!-- ── Sort ── -->
       <div class="sort-bar" role="group" aria-label="Sort results">
         <span class="sort-label">Sort:</span>
-        <button class="sort-btn sort-btn--active" data-sort="newest" type="button">Newest</button>
-        <button class="sort-btn" data-sort="oldest" type="button">Oldest</button>
-        <button class="sort-btn" data-sort="az" type="button">A–Z</button>
-        <button class="sort-btn" data-sort="latest" type="button">Latest Added</button>
+        <button class="sort-btn sort-btn--active" data-sort="newest" type="button" aria-pressed="true">Newest</button>
+        <button class="sort-btn" data-sort="oldest" type="button" aria-pressed="false">Oldest</button>
+        <button class="sort-btn" data-sort="az" type="button" aria-pressed="false">A–Z</button>
+        <button class="sort-btn" data-sort="latest" type="button" aria-pressed="false">Latest Added</button>
       </div>
 
       <!-- ── Per page ── -->
       <div class="per-page-bar" role="group" aria-label="Results per page">
         <span class="sort-label">Per page:</span>
-        <button class="sort-btn" data-per-page="10" type="button">10</button>
-        <button class="sort-btn sort-btn--active" data-per-page="25" type="button">25</button>
-        <button class="sort-btn" data-per-page="50" type="button">50</button>
-        <button class="sort-btn" data-per-page="0" type="button">All</button>
+        <button class="sort-btn" data-per-page="10" type="button" aria-pressed="false">10</button>
+        <button class="sort-btn sort-btn--active" data-per-page="25" type="button" aria-pressed="true">25</button>
+        <button class="sort-btn" data-per-page="50" type="button" aria-pressed="false">50</button>
+        <button class="sort-btn" data-per-page="0" type="button" aria-pressed="false">All</button>
       </div>
 
       <!-- ── Result count ── -->
@@ -260,10 +262,7 @@ import Footer from '../components/layout/Footer.astro';
   }
 
   /* Native picker icon/popup follow the site theme */
-  @media (prefers-color-scheme: dark) {
-    :global(html:not([data-theme="light"])) .filter-date-input { color-scheme: dark; }
-  }
-  :global([data-theme="dark"]) .filter-date-input { color-scheme: dark; }
+  :global(html.dark) .filter-date-input { color-scheme: dark; }
 
   .filter-date-input:focus-visible {
     outline: 2px solid var(--color-accent-primary);
@@ -982,8 +981,9 @@ import Footer from '../components/layout/Footer.astro';
 
   sortBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      sortBtns.forEach(b => b.classList.remove('sort-btn--active'));
+      sortBtns.forEach(b => { b.classList.remove('sort-btn--active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('sort-btn--active');
+      btn.setAttribute('aria-pressed', 'true');
       activeSort  = btn.dataset.sort ?? 'newest';
       currentPage = 1;
       run();
@@ -992,8 +992,9 @@ import Footer from '../components/layout/Footer.astro';
 
   perPageBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      perPageBtns.forEach(b => b.classList.remove('sort-btn--active'));
+      perPageBtns.forEach(b => { b.classList.remove('sort-btn--active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('sort-btn--active');
+      btn.setAttribute('aria-pressed', 'true');
       perPage     = Number(btn.dataset.perPage ?? '25');
       currentPage = 1;
       renderPage();

@@ -5,6 +5,8 @@ born: 1922
 died: 2014
 birth_place: "Larnaca, Cyprus"
 image: "https://r2.suhbalibrary.org/speakers/shaykh-nazim-al-haqqani-hero.jpg"
+image_width: 569
+image_height: 711
 image_avatar: "https://r2.suhbalibrary.org/speakers/shaykh-nazim-al-haqqani-avatar.jpg"
 selected_quotes: ["We ask to be no-one and nothing. For as long as we are someone, we are not complete.", "Many people come to me asking for power, for secrets, for keys to open the doors of the unseen. They want to be 'someone.' They want to fly, to read minds, to have authority. I say to them: I am not here to give you power; I am here to take away every power you think you have. I am here to make you nothing, so that only Allah remains."]
 links:

@@ -4,6 +4,8 @@ name_full: "Sulṭān ul-Awliyā Mawlānā Shaykh Muḥammad ‘Ādil ar-Rabbān
 born: 1957
 birth_place: "Lefke, Cyprus"
 image: "https://r2.suhbalibrary.org/speakers/shaykh-muhammad-adil-ar-rabbani-hero.jpg"
+image_width: 1164
+image_height: 1440
 image_avatar: "https://r2.suhbalibrary.org/speakers/shaykh-muhammad-adil-ar-rabbani-avatar.jpg"
 selected_quotes: ["The greatest Karama (miracle) is being consistent on the way. You shouldn't ask 'What rank have I reached?' You should only ask to be steadfast, for without steadfastness, even worship can lead to pride.", "This way is not found in books; it is found in the hearts of the friends of Allah"]
 links:
