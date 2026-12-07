@@ -91,15 +91,11 @@ const related = allDiscourses
   .map(({ d }) => d);
 
 // OG / hero image — falls back to the default when the R2 object is missing
-// Default image is served from this site in optimised form (91 KB JPEG / 36–73 KB WebP)
-// instead of the 477 KB R2 original — it is the LCP element on every page without artwork.
-const DEFAULT_IMAGE = 'https://suhbalibrary.org/images/default-hero.jpg';
-const DEFAULT_WEBP_SRCSET = '/images/default-hero-640.webp 640w, /images/default-hero.webp 1036w';
-const HERO_SIZES = '(min-width: 850px) 818px, 100vw';
+const DEFAULT_IMAGE = 'https://r2.suhbalibrary.org/suhbas/suhba_hero_default_v1.jpg';
 const ogImage = imageOk && data.image ? data.image : DEFAULT_IMAGE;
-// Known intrinsic sizes: per-suhba artwork is 1620×1080; the default image is 1036×701.
+// Known intrinsic sizes: per-suhba artwork is 1620×1080; the default banner is 820×310.
 // Declaring them reserves the hero's space before the image loads (CLS).
-const heroSize = ogImage === DEFAULT_IMAGE ? { width: 1036, height: 701 } : { width: 1620, height: 1080 };
+const heroSize = ogImage === DEFAULT_IMAGE ? { width: 820, height: 310 } : { width: 1620, height: 1080 };
 const imageAlt = imageOk ? `${data.title} — ${data.speaker_full ?? data.speaker.join(' & ')}` : 'The Suhba Library';
 
 // Share URLs
@@ -180,9 +176,7 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
   breadcrumbs={breadcrumbs}
   jsonLd={jsonLd}
 >
-  {ogImage === DEFAULT_IMAGE
-    ? <link slot="head" rel="preload" as="image" type="image/webp" imagesrcset={DEFAULT_WEBP_SRCSET} imagesizes={HERO_SIZES} fetchpriority="high" />
-    : <link slot="head" rel="preload" as="image" href={ogImage} fetchpriority="high" />}
+  <link slot="head" rel="preload" as="image" href={ogImage} fetchpriority="high" />
   {prev && <link slot="head" rel="prev" href={`/suhba/${prev.slug}/`} />}
   {next && <link slot="head" rel="next" href={`/suhba/${next.slug}/`} />}
   <Header slot="header" />
@@ -191,20 +185,17 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
 
     <!-- Header image — full natural height, no crop. Prev/next arrows overlay its sides. -->
     <div class="discourse-hero">
-      <picture>
-        {ogImage === DEFAULT_IMAGE && <source type="image/webp" srcset={DEFAULT_WEBP_SRCSET} sizes={HERO_SIZES} />}
-        <img
-          src={ogImage === DEFAULT_IMAGE ? '/images/default-hero.jpg' : ogImage}
-          alt={imageOk ? `${data.title} — ${speakerList}` : ''}
-          class="discourse-hero-img"
-          width={heroSize.width}
-          height={heroSize.height}
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-          onerror="this.onerror=null;this.src='/images/default-hero.jpg';this.alt='';"
-        />
-      </picture>
+      <img
+        src={ogImage}
+        alt={imageOk ? `${data.title} — ${speakerList}` : ''}
+        class="discourse-hero-img"
+        width={heroSize.width}
+        height={heroSize.height}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        onerror={`this.onerror=null;this.removeAttribute('width');this.removeAttribute('height');this.src='${DEFAULT_IMAGE}';this.alt='';`}
+      />
       {prev && (
         <a
           href={`/suhba/${prev.slug}/`}
@@ -653,8 +644,6 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
   @media print {
     .hero-nav, .suhba-pager { display: none; }
   }
-
-  .discourse-hero picture { display: block; }
 
   .discourse-hero-img {
     width: 100%;

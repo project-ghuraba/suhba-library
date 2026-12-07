@@ -1,6 +1,6 @@
 # The Suhba Library
 
-> A free Digital Waqf (endowment) preserving thousands of English transcripts of Naqshbandi Sufi discourses (suhbas) by Shaykh Nāẓim al-Ḥaqqānī, Shaykh Muḥammad ʿĀdil ar-Rabbānī and others in their circle, from the 1980s to the present. Every transcript is a static HTML page with a stable, citable URL.
+> A free Digital Waqf (endowment) preserving thousands of transcripts of primarily Naqshbandi Sufi discourses (suhbas) by Shaykh Nāẓim al-Ḥaqqānī, Shaykh Muḥammad ʿĀdil ar-Rabbānī and other mashāyikh, from the 1980s to the present. Every transcript is a static HTML page with a stable, citable URL.
 
 A *suhba* (ṣuḥbah) is a spiritual discourse given by a Sufi master to his students; the word means "companionship". Transcripts cover Tasawwuf, Tazkiyah (purification of the heart), adab, dhikr, the ego (nafs), love of the Prophet ﷺ and the Naqshbandi path.
 
