@@ -2,6 +2,31 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { readdirSync, readFileSync } from 'node:fs';
+
+// <lastmod> for discourse URLs, read straight from frontmatter:
+// edited_at → date_added → delivery date (the 1900-01-01 "undated" placeholder is skipped).
+// Pages without a reliable date get no <lastmod> rather than a misleading one.
+function discourseLastmod() {
+  const dir = './src/content/discourses';
+  const map = new Map();
+  const field = (fm, key) => {
+    const m = fm.match(new RegExp('^' + key + String.raw`:[ \t]*["']?(\d{4}-\d{2}-\d{2})`, 'm'));
+    return m ? m[1] : undefined;
+  };
+  for (const f of readdirSync(dir)) {
+    if (!f.endsWith('.md')) continue;
+    const fm = (readFileSync(`${dir}/${f}`, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/) ?? [])[1] ?? '';
+    const slug = (fm.match(/^slug:[ \t]*["']?([^"'\r\n]+)/m) ?? [])[1]?.trim();
+    if (!slug) continue;
+    const date = field(fm, 'date');
+    const last = field(fm, 'edited_at') ?? field(fm, 'date_added') ?? (date && !date.startsWith('1900') ? date : undefined);
+    if (last) map.set(slug, last);
+  }
+  return map;
+}
+const lastmods = discourseLastmod();
+const newest = [...lastmods.values()].sort().at(-1);
 
 // https://astro.build/config
 export default defineConfig({
@@ -16,6 +41,12 @@ export default defineConfig({
         !page.includes('/indexes/') &&
         !page.endsWith('/search-index.json') &&
         !page.endsWith('/rss.xml'),
+      serialize(item) {
+        const m = item.url.match(/\/suhba\/([^/]+)\/$/);
+        const last = m ? lastmods.get(m[1]) : item.url === 'https://suhbalibrary.org/' ? newest : undefined;
+        if (last) item.lastmod = new Date(`${last}T00:00:00Z`).toISOString();
+        return item;
+      },
     }),
   ],
 

@@ -5,6 +5,8 @@ born: ""
 died: ""
 birth_place: "Larnaca, Cyprus"
 image: "https://r2.suhbalibrary.org/speakers/shaykh-bahauddin-adil-hero.jpg"
+image_width: 1536
+image_height: 1177
 image_avatar: "https://r2.suhbalibrary.org/speakers/shaykh-bahauddin-adil-avatar.jpg"
 selected_quotes: ["The ego is like a big balloon. It says, 'I am this, I have this rank, I am holy.' But with one small needle, it is blown up.", "For every condition, say Alhamdulillah. Then you will live in peace here and in the Hereafter. It is the divine key for every problem."]
 links:

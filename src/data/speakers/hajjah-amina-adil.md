@@ -5,6 +5,8 @@ born: 1930
 died: 2004
 birth_place: "Kazan, Russia"
 image: "https://r2.suhbalibrary.org/speakers/hajjah-amina-adil-hero.jpg"
+image_width: 526
+image_height: 311
 image_avatar: "https://r2.suhbalibrary.org/speakers/hajjah-amina-adil-avatar.jpg"
 selected_quotes: ["If you love the Prophet (saw), he will never leave you alone. Even in the grave, he will be there with you.", "The Prophets suffered the most, yet they were the most tolerant of their attackers, always seeking peace to guide nations toward the light."]
 links:

@@ -1,0 +1,103 @@
+---
+// src/pages/privacy.astro
+// Plain-language privacy notice describing what the site actually does.
+// Keep in sync with: BaseLayout (localStorage keys), Cloudflare Web Analytics, Zaraz events.
+
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+
+const SITE = 'https://suhbalibrary.org';
+const updated = '2026-12-07';
+---
+
+<BaseLayout
+  title="Privacy"
+  description="How The Suhba Library handles your data: no accounts, no cookies, no advertising trackers, only cookieless aggregate analytics."
+  breadcrumbs={[{ name: 'Privacy', url: `${SITE}/privacy/` }]}
+>
+  <Header slot="header" />
+
+  <div class="legal-page">
+    <h1 class="page-title">Privacy</h1>
+    <p class="updated">Last updated <time datetime={updated}>7 December 2026</time></p>
+
+    <section aria-labelledby="summary-heading">
+      <h2 id="summary-heading">In short</h2>
+      <p>
+        The Suhba Library does not use cookies, does not ask you to create an account,
+        does not show advertising and does not sell or share personal data. You can read
+        every page without giving us any information about yourself.
+      </p>
+    </section>
+
+    <section aria-labelledby="analytics-heading">
+      <h2 id="analytics-heading">Analytics</h2>
+      <p>
+        We use <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a>,
+        which is cookieless and does not build a profile of you. It records aggregate information
+        such as page views, referring sites and approximate country, so we can see which discourses are read.
+      </p>
+      <p>
+        Some anonymous interaction events (for example, which share button was pressed, a search
+        query typed into the home page search box, or how far down a page was scrolled) may be counted
+        through Cloudflare. These events carry no name, email address or account identifier.
+      </p>
+    </section>
+
+    <section aria-labelledby="storage-heading">
+      <h2 id="storage-heading">Settings stored on your device</h2>
+      <p>
+        If you change the colour theme or text size, your choice is saved in your browser’s
+        local storage (<code>suhba-theme</code>, <code>suhba-reading-size</code>) so it is
+        remembered on your next visit. This never leaves your device, and you can clear it at any
+        time from your browser settings.
+      </p>
+    </section>
+
+    <section aria-labelledby="hosting-heading">
+      <h2 id="hosting-heading">Hosting and logs</h2>
+      <p>
+        The site is a set of static files delivered by Cloudflare. Like any web host, Cloudflare
+        processes your IP address to deliver pages and protect the site from abuse.
+      </p>
+    </section>
+
+    <section aria-labelledby="links-heading">
+      <h2 id="links-heading">Links to other sites</h2>
+      <p>
+        Watch-on-YouTube and share buttons are ordinary links. Nothing from YouTube or social networks
+        loads until you choose to click one. After that, those services’ own privacy policies apply.
+      </p>
+    </section>
+
+    <section aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Contact</h2>
+      <p>
+        For questions about this notice, email
+        <a href="mailto:contribute@suhbalibrary.org">contribute@suhbalibrary.org</a>.
+      </p>
+    </section>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .legal-page {
+    max-width: 850px;
+    margin-inline: auto;
+    padding: 2rem 1rem 4rem;
+  }
+  .page-title {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+  }
+  .updated { color: var(--color-text-secondary); font-size: 0.875rem; margin: 0 0 2rem; }
+  section { max-width: var(--prose-width); margin-bottom: 2rem; }
+  h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem; }
+  p { font-family: var(--font-serif); line-height: 1.8; margin-block: 0.75em; }
+  a { color: var(--color-accent-primary); text-underline-offset: 2px; }
+</style>

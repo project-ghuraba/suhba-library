@@ -9,6 +9,7 @@ import DiscourseCard from '../../components/discourse/DiscourseCard.astro';
 import { getCollection } from 'astro:content';
 import { render } from 'astro:content';
 import { toHijri } from 'hijri-converter';
+import { getMissingImages } from '../../lib/r2-images';
 
 const HIJRI_MONTHS = [
   'Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani',
@@ -25,13 +26,27 @@ export async function getStaticPaths() {
   );
   const pick = (e: (typeof ordered)[number] | undefined) =>
     e ? { slug: e.data.slug, title: e.data.title } : null;
+  // Header images that are referenced but not (yet) on R2 → default image
+  const missingImages = await getMissingImages(ordered.map(e => e.data.image ?? ''));
+  // Titles shared by more than one suhba get a date suffix in <title> so every page is unique
+  const titleCounts = new Map<string, number>();
+  for (const e of ordered) {
+    const k = e.data.title.trim().toLowerCase();
+    titleCounts.set(k, (titleCounts.get(k) ?? 0) + 1);
+  }
   return ordered.map((entry, i) => ({
     params: { slug: entry.data.slug },
-    props: { entry, prev: pick(ordered[i - 1]), next: pick(ordered[i + 1]) },
+    props: {
+      entry,
+      prev: pick(ordered[i - 1]),
+      next: pick(ordered[i + 1]),
+      imageOk: !!entry.data.image && !missingImages.has(entry.data.image),
+      duplicateTitle: (titleCounts.get(entry.data.title.trim().toLowerCase()) ?? 0) > 1,
+    },
   }));
 }
 
-const { entry, prev, next } = Astro.props;
+const { entry, prev, next, imageOk, duplicateTitle } = Astro.props;
 const { Content } = await render(entry);
 const data = entry.data;
 
@@ -39,17 +54,22 @@ const data = entry.data;
 const wordCount = entry.body?.split(/\s+/).length ?? 0;
 const readingMinutes = Math.max(1, Math.round(wordCount / 200));
 
+// 1900-01-01 is the archive's placeholder for "date not recorded"
+const isUndated = data.date.getUTCFullYear() === 1900;
+const isoDate = data.date.toISOString().split('T')[0];
+const archiveYear = isUndated ? 'undated' : String(data.date.getUTCFullYear());
+
 // Gregorian date display
-const gregorianDate = data.date.toLocaleDateString('en-GB', {
-  day: 'numeric', month: 'long', year: 'numeric',
+const gregorianDate = isUndated ? 'Undated' : data.date.toLocaleDateString('en-GB', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
 });
 
-// Islamic date — manual or computed from Gregorian
-const hijriDisplay = data.date_hijri ?? (() => {
-  const { hy, hm, hd } = toHijri(data.date.getFullYear(), data.date.getMonth() + 1, data.date.getDate());
+// Islamic date — manual or computed from Gregorian (never for undated suhbas)
+const hijriDisplay = data.date_hijri || (isUndated ? '' : (() => {
+  const { hy, hm, hd } = toHijri(data.date.getUTCFullYear(), data.date.getUTCMonth() + 1, data.date.getUTCDate());
   return `${hd} ${HIJRI_MONTHS[hm - 1]} ${hy}`;
-})();
-const hijriIsEstimated = !data.date_hijri;
+})());
+const hijriIsEstimated = !data.date_hijri && !!hijriDisplay;
 
 // Location display
 const locationParts = [data.location_venue, data.location_city, data.location_country]
@@ -70,8 +90,17 @@ const related = allDiscourses
   .slice(0, 3)
   .map(({ d }) => d);
 
-// OG image
-const ogImage = data.image ?? 'https://r2.suhbalibrary.org/og-default.jpg';
+// OG / hero image — falls back to the default when the R2 object is missing
+// Default image is served from this site in optimised form (91 KB JPEG / 36–73 KB WebP)
+// instead of the 477 KB R2 original — it is the LCP element on every page without artwork.
+const DEFAULT_IMAGE = 'https://suhbalibrary.org/images/default-hero.jpg';
+const DEFAULT_WEBP_SRCSET = '/images/default-hero-640.webp 640w, /images/default-hero.webp 1036w';
+const HERO_SIZES = '(min-width: 850px) 818px, 100vw';
+const ogImage = imageOk && data.image ? data.image : DEFAULT_IMAGE;
+// Known intrinsic sizes: per-suhba artwork is 1620×1080; the default image is 1036×701.
+// Declaring them reserves the hero's space before the image loads (CLS).
+const heroSize = ogImage === DEFAULT_IMAGE ? { width: 1036, height: 701 } : { width: 1620, height: 1080 };
+const imageAlt = imageOk ? `${data.title} — ${data.speaker_full ?? data.speaker.join(' & ')}` : 'The Suhba Library';
 
 // Share URLs
 const canonicalUrl = new URL(`/suhba/${data.slug}/`, Astro.site).toString();
@@ -82,56 +111,78 @@ const shareBody = encodeURIComponent(`${data.title}\n\nRead full suhba at: ${can
 const emailBody = encodeURIComponent(`${data.title}\n\nRead full suhba at: ${canonicalUrl}`);
 
 const topicSuffix = data.topic.length > 0 ? ` Topics: ${data.topic.slice(0, 3).join(', ')}.` : '';
+const deliveredWhen = isUndated ? '' : ` on ${gregorianDate}`;
 const metaDescription = firstQuote
-  || `${data.title} — a discourse by ${speakerList}, delivered in ${data.location_country} on ${gregorianDate}.${topicSuffix}`;
+  || `${data.title} — a discourse by ${speakerList}, delivered in ${data.location_country}${deliveredWhen}.${topicSuffix}`;
 
-// JSON-LD
+// <title>: disambiguate suhbas that share a title with another suhba
+const pageTitle = duplicateTitle ? `${data.title} (${isUndated ? 'undated' : gregorianDate})` : data.title;
+
+const SITE = (Astro.site?.toString() ?? 'https://suhbalibrary.org/').replace(/\/$/, '');
+function speakerSlug(name: string) {
+  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+}
+const editedIso = data.edited_at ? (data.edited_at as Date).toISOString().split('T')[0] : undefined;
+
+// JSON-LD — Article node; BaseLayout links it into the site @graph
+// (Organization → WebSite → WebPage → BreadcrumbList → Article).
 const jsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: data.title,
+  '@id': `${canonicalUrl}#article`,
+  headline: data.title.length > 110 ? `${data.title.slice(0, 107)}…` : data.title,
+  name: data.title,
   description: metaDescription,
-  datePublished: data.date.toISOString().split('T')[0],
-  dateModified: data.edited_at
-    ? (data.edited_at as Date).toISOString().split('T')[0]
-    : data.date.toISOString().split('T')[0],
-  author: data.speaker.map(name => ({ '@type': 'Person', name })),
-  publisher: {
-    '@type': 'Organization',
-    name: 'The Suhba Library',
-    url: Astro.site?.toString(),
-    logo: {
-      '@type': 'ImageObject',
-      url: 'https://r2.suhbalibrary.org/og-default.jpg',
-      width: 1200,
-      height: 630,
-    },
-  },
+  ...(isUndated ? {} : { datePublished: isoDate }),
+  ...(editedIso ? { dateModified: editedIso } : isUndated ? {} : { dateModified: isoDate }),
+  author: data.speaker.map(name => ({
+    '@type': 'Person',
+    '@id': `${SITE}/speakers/${speakerSlug(name)}/#person`,
+    name,
+    url: `${SITE}/speakers/${speakerSlug(name)}/`,
+  })),
+  publisher: { '@id': `${SITE}/#organization` },
+  isPartOf: { '@id': `${canonicalUrl}#webpage` },
+  mainEntityOfPage: { '@id': `${canonicalUrl}#webpage` },
   inLanguage: data.language,
   image: ogImage,
   url: canonicalUrl,
+  articleSection: data.type === 'suhba' ? 'Suhba' : data.type,
   keywords: data.topic.join(', '),
   wordCount: wordCount,
+  isAccessibleForFree: true,
   about: data.topic.map((t: string) => ({ '@type': 'Thing', name: t })),
+  ...(locationParts ? { contentLocation: { '@type': 'Place', name: locationParts } } : {}),
+  ...(data.youtube_url ? { sameAs: data.youtube_url } : {}),
 };
+const breadcrumbs = [
+  { name: 'Archive', url: `${SITE}/archive/` },
+  { name: isUndated ? 'Undated' : archiveYear, url: `${SITE}/archive/${archiveYear}/` },
+  { name: data.title, url: canonicalUrl },
+];
 
 // Language/direction
 const isRtl = data.language === 'ar' || data.language === 'ur' || data.language === 'fa';
 ---
 
 <BaseLayout
-  title={data.title}
+  title={pageTitle}
   description={metaDescription}
   ogImage={ogImage}
+  ogImageSize={ogImage === DEFAULT_IMAGE ? undefined : heroSize}
+  ogImageAlt={imageAlt}
   ogType="article"
   canonicalUrl={canonicalUrl}
   lang={data.language}
   dir={isRtl ? 'rtl' : 'ltr'}
-  ogPublishedTime={data.date.toISOString().split('T')[0]}
-  ogAuthor={speakerList}
+  ogPublishedTime={isUndated ? undefined : isoDate}
+  ogModifiedTime={editedIso}
+  ogTags={data.topic}
+  breadcrumbs={breadcrumbs}
   jsonLd={jsonLd}
 >
-  <link slot="head" rel="preload" as="image" href={ogImage} />
+  {ogImage === DEFAULT_IMAGE
+    ? <link slot="head" rel="preload" as="image" type="image/webp" imagesrcset={DEFAULT_WEBP_SRCSET} imagesizes={HERO_SIZES} fetchpriority="high" />
+    : <link slot="head" rel="preload" as="image" href={ogImage} fetchpriority="high" />}
   {prev && <link slot="head" rel="prev" href={`/suhba/${prev.slug}/`} />}
   {next && <link slot="head" rel="next" href={`/suhba/${next.slug}/`} />}
   <Header slot="header" />
@@ -140,12 +191,20 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
 
     <!-- Header image — full natural height, no crop. Prev/next arrows overlay its sides. -->
     <div class="discourse-hero">
-      <img
-        src={ogImage}
-        alt={data.image ? `${data.title} — ${speakerList}` : ''}
-        class="discourse-hero-img"
-        loading="eager"
-      />
+      <picture>
+        {ogImage === DEFAULT_IMAGE && <source type="image/webp" srcset={DEFAULT_WEBP_SRCSET} sizes={HERO_SIZES} />}
+        <img
+          src={ogImage === DEFAULT_IMAGE ? '/images/default-hero.jpg' : ogImage}
+          alt={imageOk ? `${data.title} — ${speakerList}` : ''}
+          class="discourse-hero-img"
+          width={heroSize.width}
+          height={heroSize.height}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          onerror="this.onerror=null;this.src='/images/default-hero.jpg';this.alt='';"
+        />
+      </picture>
       {prev && (
         <a
           href={`/suhba/${prev.slug}/`}
@@ -176,16 +235,25 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
 
       <!-- Title block -->
       <header class="discourse-header">
+        <nav class="discourse-crumbs" aria-label="Breadcrumb">
+          <a href="/archive/">Archive</a>
+          <span aria-hidden="true">›</span>
+          <a href={`/archive/${archiveYear}/`}>{isUndated ? 'Undated' : archiveYear}</a>
+        </nav>
         <h1 class="discourse-title">{data.title}</h1>
 
         <div class="discourse-meta">
           <span class="meta-speaker">{speakerList}</span>
           <span class="meta-sep" aria-hidden="true">·</span>
-          <time datetime={data.date.toISOString().split('T')[0]}>{gregorianDate}</time>
-          <span class="meta-sep" aria-hidden="true">·</span>
-          <span title={hijriIsEstimated ? 'Islamic date computed from Gregorian' : undefined}>
-            {hijriDisplay}{hijriIsEstimated ? ' (est.)' : ''}
-          </span>
+          {isUndated ? <span>Undated</span> : <time datetime={isoDate}>{gregorianDate}</time>}
+          {hijriDisplay && (
+            <>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span title={hijriIsEstimated ? 'Islamic date computed from Gregorian' : undefined}>
+                {hijriDisplay}{hijriIsEstimated ? ' (est.)' : ''}
+              </span>
+            </>
+          )}
           {locationParts && (
             <>
               <span class="meta-sep" aria-hidden="true">·</span>
@@ -213,7 +281,7 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
               class="action-btn action-btn--youtube"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Watch "${data.title}" on YouTube (opens in new tab)`}
+              aria-label={`Watch on YouTube: "${data.title}" (opens in new tab)`}
               data-cf-event="youtube_click"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -250,7 +318,7 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
       </div>
 
       <!-- Topic pills — before share bar -->
-      <div class="discourse-topics" aria-label="Topics">
+      <div class="discourse-topics" role="group" aria-label="Topics">
         {data.topic.map(t => (
           <a href={`/topics/${t.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-').replace(/^-|-$/g, '')}/`} class="topic-pill">
             {t}
@@ -315,6 +383,34 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+            </svg>
+          </a>
+
+          <!-- LinkedIn -->
+          <a
+            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
+            class="share-icon"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on LinkedIn"
+            data-platform="linkedin"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>
+            </svg>
+          </a>
+
+          <!-- Reddit -->
+          <a
+            href={`https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}`}
+            class="share-icon"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on Reddit"
+            data-platform="reddit"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.74c.69 0 1.25.56 1.25 1.25a1.25 1.25 0 0 1-2.5.06l-2.6-.55-.8 3.75c1.83.07 3.48.63 4.67 1.49.31-.31.73-.49 1.2-.49.97 0 1.76.79 1.76 1.76 0 .72-.43 1.33-1.01 1.61a3.11 3.11 0 0 1 .04.52c0 2.7-3.13 4.87-7.01 4.87-3.88 0-7.01-2.17-7.01-4.87 0-.18.01-.36.04-.53A1.75 1.75 0 0 1 4.03 12a1.76 1.76 0 0 1 2.96-1.28c1.21-.88 2.88-1.43 4.74-1.49l.89-4.18a.33.33 0 0 1 .14-.2.35.35 0 0 1 .24-.05l2.91.62a1.21 1.21 0 0 1 1.1-.68zM9.25 12a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm5.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm-5.47 3.99a.33.33 0 0 0-.23.1.33.33 0 0 0 0 .46c.84.84 2.49.91 2.96.91.48 0 2.11-.06 2.96-.91a.36.36 0 0 0 .03-.46.33.33 0 0 0-.46 0c-.55.53-1.68.73-2.52.73-.84 0-1.99-.2-2.52-.73a.33.33 0 0 0-.22-.1z"/>
             </svg>
           </a>
 
@@ -401,6 +497,7 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
                 speakers={d.data.speaker}
                 locationCountry={d.data.location_country}
                 locationCity={d.data.location_city}
+                headingLevel={3}
               />
             ))}
           </div>
@@ -469,7 +566,7 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
 
   .hero-nav:hover,
   .hero-nav:focus-visible {
-    background: var(--color-accent-primary);
+    background: var(--color-accent-solid);
   }
   .hero-nav:focus-visible {
     outline: 2px solid #ffffff;
@@ -557,6 +654,8 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
     .hero-nav, .suhba-pager { display: none; }
   }
 
+  .discourse-hero picture { display: block; }
+
   .discourse-hero-img {
     width: 100%;
     height: auto;
@@ -575,6 +674,25 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
       border-radius: 0.375rem;
     }
   }
+
+  .discourse-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+    margin-bottom: 0.25rem;
+  }
+  .discourse-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+  .discourse-crumbs a:hover,
+  .discourse-crumbs a:focus-visible { color: var(--color-accent-primary); text-decoration: underline; }
 
   .discourse-body-wrapper {
     max-width: 850px;
@@ -667,38 +785,22 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
   .action-btn--share {
     background: color-mix(in srgb, var(--color-accent-secondary) 12%, white);
     border-color: color-mix(in srgb, var(--color-accent-secondary) 28%, white);
-    color: color-mix(in srgb, var(--color-accent-secondary) 80%, #6B3F00);
+    color: var(--color-accent-secondary-text); /* ≥4.5:1 — the old 80% gold mix was 3.07:1 */
   }
 
-  /* Dark mode overrides — pastels need to be tinted on dark backgrounds */
-  @media (prefers-color-scheme: dark) {
-    .action-btn--youtube {
-      background: color-mix(in srgb, #EF4444 14%, transparent);
-      border-color: color-mix(in srgb, #EF4444 28%, transparent);
-      color: #FCA5A5;
-    }
-    .action-btn--read {
-      background: color-mix(in srgb, var(--color-accent-primary) 18%, transparent);
-      border-color: color-mix(in srgb, var(--color-accent-primary) 32%, transparent);
-      color: color-mix(in srgb, var(--color-accent-primary) 80%, white);
-    }
-    .action-btn--share {
-      background: color-mix(in srgb, var(--color-accent-secondary) 18%, transparent);
-      border-color: color-mix(in srgb, var(--color-accent-secondary) 32%, transparent);
-      color: color-mix(in srgb, var(--color-accent-secondary) 80%, white);
-    }
-  }
-  [data-theme="dark"] .action-btn--youtube {
+  /* Dark mode — follow the site's html.dark class (set by the theme toggle and
+     the pre-paint script), not the OS setting, so a manual choice always wins. */
+  :global(html.dark) .action-btn--youtube {
     background: color-mix(in srgb, #EF4444 14%, transparent);
     border-color: color-mix(in srgb, #EF4444 28%, transparent);
     color: #FCA5A5;
   }
-  [data-theme="dark"] .action-btn--read {
+  :global(html.dark) .action-btn--read {
     background: color-mix(in srgb, var(--color-accent-primary) 18%, transparent);
     border-color: color-mix(in srgb, var(--color-accent-primary) 32%, transparent);
-    color: color-mix(in srgb, var(--color-accent-primary) 80%, white);
+    color: var(--color-accent-primary);
   }
-  [data-theme="dark"] .action-btn--share {
+  :global(html.dark) .action-btn--share {
     background: color-mix(in srgb, var(--color-accent-secondary) 18%, transparent);
     border-color: color-mix(in srgb, var(--color-accent-secondary) 32%, transparent);
     color: color-mix(in srgb, var(--color-accent-secondary) 80%, white);
@@ -792,14 +894,16 @@ const isRtl = data.language === 'ar' || data.language === 'ur' || data.language 
   }
 
   /* Platform brand colours */
-  .share-icon[data-platform="whatsapp"]  { background: #25D366; }
+  .share-icon[data-platform="whatsapp"]  { background: #128C7E; } /* WhatsApp teal — #25D366 is 2:1 with white */
   .share-icon[data-platform="twitter"]   { background: #000000; }
   .share-icon[data-platform="telegram"]  { background: #26A5E4; }
   .share-icon[data-platform="facebook"]  { background: #1877F2; }
   .share-icon[data-platform="pinterest"] { background: #E60023; }
+  .share-icon[data-platform="linkedin"]  { background: #0A66C2; }
+  .share-icon[data-platform="reddit"]    { background: #FF4500; }
   /* Email and Copy Link use site brand colours */
-  .share-icon[href^="mailto:"]           { background: var(--color-accent-secondary); }
-  #copy-link                             { background: var(--color-accent-primary); }
+  .share-icon[href^="mailto:"]           { background: #86663C; }
+  #copy-link                             { background: var(--color-accent-solid); }
 
   /* Related */
   .related-suhbas { padding-top: 2rem; }

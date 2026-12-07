@@ -10,6 +10,8 @@ interface Props {
   speakers: string[];
   locationCountry: string;
   locationCity?: string;
+  /** Heading level for the card title — use 3 when the list sits under its own h2 */
+  headingLevel?: 2 | 3;
 }
 
 const {
@@ -20,12 +22,17 @@ const {
   speakers,
   locationCountry,
   locationCity,
+  headingLevel = 2,
 } = Astro.props;
+const Heading = headingLevel === 3 ? 'h3' : 'h2';
 
-const gregorianDate = date.toLocaleDateString('en-GB', {
+// 1900-01-01 is the archive's "date not recorded" placeholder
+const isUndated = date.getUTCFullYear() === 1900;
+const gregorianDate = isUndated ? 'Undated' : date.toLocaleDateString('en-GB', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
+  timeZone: 'UTC',
 });
 
 const location = locationCity
@@ -37,13 +44,13 @@ const speakerList = speakers.join(', ');
 
 <article class="discourse-card">
   <a href={`/suhba/${slug}/`} class="card-link">
-    <h2 class="card-title">{title}</h2>
+    <Heading class="card-title">{title}</Heading>
   </a>
 
   <p class="card-meta">
     <span class="meta-speaker">{speakerList}</span>
     <span class="meta-sep" aria-hidden="true">·</span>
-    <time datetime={date.toISOString().split('T')[0]}>{gregorianDate}</time>
+    {isUndated ? <span>{gregorianDate}</span> : <time datetime={date.toISOString().split('T')[0]}>{gregorianDate}</time>}
     {dateHijri && (
       <>
         <span class="meta-sep" aria-hidden="true">·</span>

@@ -44,35 +44,27 @@ const wisdomOfTheDay = allQuotes.length > 0
   ? allQuotes[seededIndex(todayISO, allQuotes.length)]
   : null;
 
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://suhbalibrary.org';
+// Small rotating sample for "randomise on load" — the full quote list (~900 KB)
+// is fetched from /indexes/quotes.json only when the Randomise button is pressed.
+// (Previously every quote was inlined into the page: ~1 MB of HTML.)
+const sampleSource = allQuotes.filter(q => q.quote.length <= 450);
+const quoteSample: typeof allQuotes = [];
+if (sampleSource.length > 0) {
+  const seen = new Set<number>();
+  for (let n = 0; quoteSample.length < Math.min(40, sampleSource.length) && n < 400; n++) {
+    const idx = seededIndex(`${todayISO}-${n}`, sampleSource.length);
+    if (!seen.has(idx)) { seen.add(idx); quoteSample.push(sampleSource[idx]); }
+  }
+}
+const quoteSampleJson = JSON.stringify(quoteSample).replace(/</g, '\\u003c');
 
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'The Suhba Library',
-    url: siteUrl,
-    description: 'Preserving the breath and light of the Awliya, for every heart that comes seeking.',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: `${siteUrl}/search/?q={search_term_string}` },
-      'query-input': 'required name=search_term_string',
-    },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'The Suhba Library',
-    url: siteUrl,
-    logo: 'https://r2.suhbalibrary.org/og-default.jpg',
-    sameAs: ['https://github.com/project-ghuraba/suhba-library'],
-  },
-];
+const totalSuhbas = allDiscourses.length;
 ---
 
 <BaseLayout
   title="The Suhba Library"
-  jsonLd={jsonLd}
+  description={`Read ${totalSuhbas.toLocaleString('en-GB')} Naqshbandi Sufi discourses (suhbas) by Shaykh Nazim al-Haqqani and his circle — free, searchable by topic and date.`}
+  pageType="CollectionPage"
 >
   <Header slot="header" />
 
@@ -98,7 +90,7 @@ const jsonLd = [
           <button
             id="copy-quote"
             class="card-action-btn"
-            aria-label="Copy this quote to clipboard"
+            aria-label="Copy quote to clipboard"
             data-quote={wisdomOfTheDay.quote}
             data-speaker={wisdomOfTheDay.speakers.join(', ')}
             data-slug={wisdomOfTheDay.slug}
@@ -112,7 +104,7 @@ const jsonLd = [
           <button
             id="share-quote"
             class="card-action-btn"
-            aria-label="Share this quote"
+            aria-label="Share quote"
             data-quote={wisdomOfTheDay.quote}
             data-speaker={wisdomOfTheDay.speakers.join(', ')}
             data-slug={wisdomOfTheDay.slug}
@@ -126,8 +118,7 @@ const jsonLd = [
           <button
             id="random-quote"
             class="card-action-btn"
-            aria-label="Show a random quote"
-            data-quotes={JSON.stringify(allQuotes)}
+            aria-label="Randomise: show a random quote"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M2 4h2.5a3 3 0 0 1 2.4 1.2L9 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
@@ -145,6 +136,29 @@ const jsonLd = [
       <p class="empty-state">No verified quotes yet. Add <code>quotes_verified</code> to discourse frontmatter.</p>
     </section>
   )}
+
+  <script type="application/json" id="quote-sample" is:inline set:html={quoteSampleJson} />
+  <script is:inline>
+    // Randomise on every page load — synchronously, before first paint, to avoid layout shift.
+    (function () {
+      try {
+        var qs = JSON.parse(document.getElementById('quote-sample').textContent || '[]');
+        if (!qs.length) return;
+        var q = qs[Math.floor(Math.random() * qs.length)];
+        var who = (q.speakers || []).join(', ');
+        var text = document.querySelector('#wisdom-quote .wisdom-text');
+        var sp = document.getElementById('wisdom-speaker');
+        var link = document.getElementById('wisdom-link');
+        if (text) text.textContent = '"' + q.quote + '"';
+        if (sp) sp.textContent = who;
+        if (link) { link.textContent = q.title; link.setAttribute('href', '/suhba/' + q.slug + '/'); }
+        ['copy-quote', 'share-quote'].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (b) { b.dataset.quote = q.quote; b.dataset.speaker = who; b.dataset.slug = q.slug; }
+        });
+      } catch (e) { /* keep the server-rendered Wisdom of the Day */ }
+    })();
+  </script>
 
   <!-- Search bar -->
   <section class="section search-section">
@@ -186,6 +200,7 @@ const jsonLd = [
             speakers={d.data.speaker}
             locationCountry={d.data.location_country}
             locationCity={d.data.location_city}
+            headingLevel={3}
           />
         ))}
       </div>
@@ -246,7 +261,7 @@ const jsonLd = [
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--color-accent-secondary);
+    color: var(--color-accent-secondary-text);
     font-weight: 600;
     margin: 0 0 0.75rem;
   }
@@ -474,21 +489,15 @@ const jsonLd = [
     };
 
     try {
-      const res = await fetch('/search-index.json');
+      // Visitor's local date → small per-day index (built at deploy time)
+      const now = new Date();
+      const mmdd = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const res = await fetch(`/indexes/on-this-day/${mmdd}.json`);
       if (!res.ok) throw new Error('fetch failed');
-      const discourses: Array<{
+      const matches: Array<{
         slug: string; title: string; date: string; date_hijri: string;
         speaker: string[]; location_country: string; location_city: string | null;
       }> = await res.json();
-
-      const now = new Date();
-      const todayM = now.getMonth() + 1; // 1-based
-      const todayD = now.getDate();
-
-      const matches = discourses.filter(d => {
-        const parts = d.date.split('-');
-        return Number(parts[1]) === todayM && Number(parts[2]) === todayD;
-      });
 
       if (matches.length === 0) {
         empty('No suhbas recorded on this date in other years. Check back tomorrow.');
@@ -556,10 +565,10 @@ const jsonLd = [
     try {
       await navigator.clipboard.writeText(text);
       window.zaraz?.track('quote_copy', { source: 'wisdom_of_day' });
-      copyBtn.setAttribute('aria-label', 'Copied!');
+      copyBtn.setAttribute('aria-label', 'Copy quote: copied');
       copyBtn.style.color = 'var(--color-accent-primary)';
       setTimeout(() => {
-        copyBtn.setAttribute('aria-label', 'Copy this quote to clipboard');
+        copyBtn.setAttribute('aria-label', 'Copy quote to clipboard');
         copyBtn.style.color = '';
       }, 2000);
     } catch {
@@ -585,10 +594,10 @@ const jsonLd = [
     } else {
       try {
         await navigator.clipboard.writeText(`${shareText}\n\n${url}`);
-        shareBtn.setAttribute('aria-label', 'Copied link!');
+        shareBtn.setAttribute('aria-label', 'Share quote: link copied');
         shareBtn.style.color = 'var(--color-accent-primary)';
         setTimeout(() => {
-          shareBtn.setAttribute('aria-label', 'Share this quote');
+          shareBtn.setAttribute('aria-label', 'Share quote');
           shareBtn.style.color = '';
         }, 2000);
       } catch {
@@ -629,15 +638,33 @@ const jsonLd = [
     }
   }
 
-  function pickRandom() {
-    const quotes: Array<{ quote: string; slug: string; title: string; speakers: string[] }> =
-      JSON.parse(randomBtn?.dataset.quotes ?? '[]');
+  type Quote = { quote: string; slug: string; title: string; speakers: string[] };
+  const sample: Quote[] = JSON.parse(document.getElementById('quote-sample')?.textContent ?? '[]');
+  let fullQuotes: Quote[] | null = null;
+
+  function pickFrom(quotes: Quote[]) {
     if (quotes.length === 0) return;
     displayQuote(quotes[Math.floor(Math.random() * quotes.length)]);
   }
 
-  // Randomise on every page load
-  pickRandom();
+  // Randomise-on-load runs in the inline script after #quote-sample (before first
+  // paint) so the quote never swaps visibly — that swap caused layout shift (CLS).
 
-  randomBtn?.addEventListener('click', pickRandom);
+  // Button: load the full verified-quotes index once, then pick instantly
+  randomBtn?.addEventListener('click', async () => {
+    if (!fullQuotes) {
+      try {
+        randomBtn.setAttribute('aria-busy', 'true');
+        const res = await fetch('/indexes/quotes.json');
+        if (!res.ok) throw new Error('fetch failed');
+        fullQuotes = (await res.json() as Array<Quote & { speaker?: string[] }>)
+          .map(q => ({ ...q, speakers: q.speakers ?? q.speaker ?? [] }));
+      } catch {
+        fullQuotes = null;
+      } finally {
+        randomBtn.removeAttribute('aria-busy');
+      }
+    }
+    pickFrom(fullQuotes ?? sample);
+  });
 </script>

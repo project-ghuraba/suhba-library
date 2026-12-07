@@ -5,6 +5,8 @@ born: 1947
 died: 2018
 birth_place: "Tripoli, Lebanon"
 image: "https://r2.suhbalibrary.org/speakers/shaykh-adnan-kabbani-hero.jpg"
+image_width: 960
+image_height: 540
 image_avatar: "https://r2.suhbalibrary.org/speakers/shaykh-adnan-kabbani-avatar.jpg"
 selected_quotes: ["Always use your heart. Don't use your mind... The heart is a Godly station for everyone, made to contain the jewels of the Divine oceans of realities and secrets.", "Look only at yourself and don't break anyone’s heart. If you don't love your brother as yourself, the door to spiritual vision remains closed.", "Being a 'nothing' is the highest rank. When you empty yourself of 'you', Allah fills you with 'Him'."]
 links:

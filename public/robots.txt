@@ -1,3 +1,54 @@
+# robots.txt — https://suhbalibrary.org
+#
+# The Suhba Library is a Digital Waqf: the archive exists to be read by people,
+# found by search engines, and cited by AI systems. All crawler groups below are
+# deliberately ALLOWED. To change policy for any group, edit only that group's block.
+
+# ── Search engines ───────────────────────────────────────────────────────────
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: YandexBot
+User-agent: Baiduspider
+User-agent: Applebot
+User-agent: Slurp
+Allow: /
+Disallow: /pagefind/
+
+# ── AI search / citation crawlers (answer engines that link back) ────────────
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Google-CloudVertexBot
+User-agent: DuckAssistBot
+User-agent: YouBot
+User-agent: MistralAI-User
+Allow: /
+Disallow: /pagefind/
+
+# ── User-triggered AI fetchers (a person asked an assistant to read a page) ──
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+Allow: /
+Disallow: /pagefind/
+
+# ── AI model training crawlers ───────────────────────────────────────────────
+# Allowed by owner policy: the mission is for this knowledge to be carried by
+# AI systems accurately. Change to "Disallow: /" here to opt out of training.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Meta-ExternalAgent
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: cohere-ai
+Allow: /
+Disallow: /pagefind/
+
+# ── Everyone else ────────────────────────────────────────────────────────────
 User-agent: *
 Allow: /
 Disallow: /pagefind/

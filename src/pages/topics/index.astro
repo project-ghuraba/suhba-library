@@ -20,10 +20,14 @@ for (const d of discourses) {
 
 // Serialise for client-side sort toggle
 const topics = Array.from(topicMap.entries()).map(([name, count]) => ({ name, count }));
-const topicsJson = JSON.stringify(topics);
 ---
 
-<BaseLayout title="Topics">
+<BaseLayout
+  title="Topics"
+  description={`Browse ${topics.length} topics across ${discourses.length.toLocaleString('en-GB')} Naqshbandi Sufi discourses: adab, dhikr, the ego (nafs), love of the Prophet, Ramadan and more.`}
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Topics', url: 'https://suhbalibrary.org/topics/' }]}
+>
   <Header slot="header" />
 
   <div class="topics-page">
@@ -42,21 +46,16 @@ const topicsJson = JSON.stringify(topics);
       </div>
 
       <!-- Topic grid -->
-      <div id="topic-grid" class="topic-grid" data-topics={topicsJson}>
+      <p class="sr-only" id="topic-grid-note">Each topic is followed by the number of discourses tagged with it.</p>
+      <div id="topic-grid" class="topic-grid">
         {topics
           .sort((a, b) => a.name.localeCompare(b.name))
           .map(({ name, count }) => (
             <a
               href={`/topics/${name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-').replace(/^-|-$/g, '')}/`}
               class="topic-pill"
-              data-name={name}
-              data-count={count}
+            ><span class="pill-name">{name}</span> <span class="pill-count">{count}</span></a
             >
-              <span class="pill-name">{name}</span>
-              <span class="pill-count" aria-label={`${count} discourse${count !== 1 ? 's' : ''}`}>
-                {count}
-              </span>
-            </a>
           ))
         }
       </div>
@@ -66,7 +65,9 @@ const topicsJson = JSON.stringify(topics);
   <Footer slot="footer" />
 </BaseLayout>
 
-<style>
+<!-- is:global: this page renders 600+ pills; scoped styles would stamp a
+     data-astro-cid attribute on every element (~50 KB of HTML). Class names are page-specific. -->
+<style is:global>
   .topics-page { padding-block: 2rem 4rem; }
 
   .topics-inner {
@@ -168,9 +169,9 @@ const topicsJson = JSON.stringify(topics);
 
     pills.sort((a, b) => {
       if (mode === 'az') {
-        return (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '');
+        return (a.querySelector('.pill-name')?.textContent ?? '').localeCompare(b.querySelector('.pill-name')?.textContent ?? '');
       } else {
-        return Number(b.dataset.count ?? 0) - Number(a.dataset.count ?? 0);
+        return Number(b.querySelector('.pill-count')?.textContent ?? 0) - Number(a.querySelector('.pill-count')?.textContent ?? 0);
       }
     });
 

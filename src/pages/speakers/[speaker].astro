@@ -47,11 +47,15 @@ interface SpeakerFrontmatter {
   name_full?: string;
   image?: string;
   image_avatar?: string;
+  image_width?: number;
+  image_height?: number;
   selected_quotes?: string[];
   links?: Array<{ label: string; url: string; description?: string }>;
 }
 
-function parseSpeakerFile(raw: string): { fm: SpeakerFrontmatter; body: string } {
+function parseSpeakerFile(input: string): { fm: SpeakerFrontmatter; body: string } {
+  // Normalise CRLF (Windows checkouts with core.autocrlf) so the frontmatter regex matches
+  const raw = input.replace(/\r\n/g, '\n');
   const fmMatch = raw.match(/^---\n([\s\S]*?)\n---\n?/);
   if (!fmMatch) return { fm: {}, body: raw.trim() };
   const fmStr = fmMatch[1];
@@ -63,6 +67,11 @@ function parseSpeakerFile(raw: string): { fm: SpeakerFrontmatter; body: string }
 
   const imageM = fmStr.match(/^image:\s*"?([^"\n]+)"?\s*$/m);
   if (imageM && imageM[1].trim()) fm.image = imageM[1].trim();
+
+  // Intrinsic hero size — lets the browser reserve space before the image loads (CLS)
+  const wM = fmStr.match(/^image_width:\s*(\d+)\s*$/m);
+  const hM = fmStr.match(/^image_height:\s*(\d+)\s*$/m);
+  if (wM && hM) { fm.image_width = Number(wM[1]); fm.image_height = Number(hM[1]); }
 
   const avatarM = fmStr.match(/^image_avatar:\s*"?([^"\n]+)"?\s*$/m);
   if (avatarM && avatarM[1].trim()) fm.image_avatar = avatarM[1].trim();
@@ -134,14 +143,44 @@ const speakerQuotes: string[] = speakerFm.selected_quotes?.length
     })();
 
 const discourseCount = speakerDiscourses.length;
+
+// Meta description: first sentence(s) of the biography, else a factual summary
+const SITE = 'https://suhbalibrary.org';
+const pageUrl = `${SITE}/speakers/${speakerSlug}/`;
+let bioIntro = '';
+try {
+  const raw = await readFile(join(process.cwd(), 'src', 'data', 'speakers', `${speakerSlug}.md`), 'utf-8');
+  const firstPara = parseSpeakerFile(raw).body.split(/\n{2,}/).find(p => p.trim() && !p.trim().startsWith('#')) ?? '';
+  bioIntro = firstPara.replace(/[*_`>#]|\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+} catch { /* no bio */ }
+const speakerDescription = bioIntro
+  || `${discourseCount} suhbas by ${speakerFm.name_full ?? speakerName}, preserved in The Suhba Library — read the full transcripts by date and topic.`;
+
+const personNode = {
+  '@type': 'Person',
+  '@id': `${pageUrl}#person`,
+  name: speakerName,
+  ...(speakerFm.name_full && speakerFm.name_full !== speakerName ? { alternateName: speakerFm.name_full.replace(/\.$/, '') } : {}),
+  url: pageUrl,
+  ...(speakerFm.image || speakerFm.image_avatar ? { image: speakerFm.image_avatar ?? speakerFm.image } : {}),
+};
 ---
 
-<BaseLayout title={speakerFm.name_full ?? speakerName}>
+<BaseLayout
+  title={speakerFm.name_full ?? speakerName}
+  description={speakerDescription}
+  pageType="ProfilePage"
+  breadcrumbs={[
+    { name: 'Speakers', url: `${SITE}/speakers/` },
+    { name: speakerName, url: pageUrl },
+  ]}
+  jsonLd={personNode}
+>
   <Header slot="header" />
 
   {speakerFm.image && (
     <div class="speaker-hero">
-      <img src={speakerFm.image} alt={`${speakerName} — hero image`} class="speaker-hero-img" />
+      <img src={speakerFm.image} alt={`Portrait of ${speakerName}`} class="speaker-hero-img" width={speakerFm.image_width} height={speakerFm.image_height} loading="eager" fetchpriority="high" decoding="async" />
     </div>
   )}
 
@@ -160,6 +199,9 @@ const discourseCount = speakerDiscourses.length;
             src={speakerFm.image_avatar}
             alt={speakerName}
             class="speaker-avatar-img"
+            width="72"
+            height="72"
+            decoding="async"
           />
         ) : (
           <div class="speaker-avatar-lg" aria-hidden="true">
@@ -434,7 +476,7 @@ const discourseCount = speakerDiscourses.length;
     gap: 0.375rem;
     padding: 0.625rem 1.25rem;
     min-height: 44px;
-    background: var(--color-accent-primary);
+    background: var(--color-accent-solid);
     color: #fff;
     text-decoration: none;
     border-radius: 0.375rem;

@@ -40,9 +40,22 @@ const discourses = await getCollection('discourses', ({ data }) => data.status =
 const filtered = discourses
   .filter(d => d.data.topic.map(topicToSlug).includes(topic))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// Most frequent speakers on this topic — for a unique, descriptive meta description
+const speakerFreq = new Map<string, number>();
+for (const d of filtered) for (const s of d.data.speaker) speakerFreq.set(s, (speakerFreq.get(s) ?? 0) + 1);
+const topSpeakers = [...speakerFreq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([s]) => s).join(' and ');
 ---
 
-<BaseLayout title={`${displayName} — Topics`}>
+<BaseLayout
+  title={`${displayName} — ${filtered.length} suhba${filtered.length !== 1 ? 's' : ''}`}
+  description={`Read ${filtered.length} Naqshbandi Sufi discourse${filtered.length !== 1 ? 's' : ''} on ${displayName}${topSpeakers ? ` by ${topSpeakers}` : ''}. Full transcripts, free in The Suhba Library.`}
+  pageType="CollectionPage"
+  breadcrumbs={[
+    { name: 'Topics', url: 'https://suhbalibrary.org/topics/' },
+    { name: displayName, url: `https://suhbalibrary.org/topics/${topic}/` },
+  ]}
+>
   <Header slot="header" />
 
   <div class="topic-page">

@@ -3,9 +3,9 @@
     "collect": {
       "url": [
         "http://localhost:4000/",
-        "http://localhost:4000/suhba/1994-05-12-reality-of-sincerity-lefke",
-        "http://localhost:4000/topics",
-        "http://localhost:4000/search"
+        "http://localhost:4000/suhba/1994-06-28-the-value-of-a-breath/",
+        "http://localhost:4000/topics/",
+        "http://localhost:4000/search/"
       ],
       "numberOfRuns": 3,
       "settings": {
