@@ -101,7 +101,7 @@ Unfortunately, this issue is more prevalent in the countries of Muslims. The cou
 
 So they left India because they are Muslims and wanted to live as Muslims. This is what Islām demonstrated by our Prophet is: it is cleanliness. So we say that one thing. Everywhere in our country is like that, every Muslim country is like that. In Europe, they force them to be like that. If they do not clean or be clean, there is a penalty for that. But still better than the Muslims. By Allah’s wisdom, the kāfir, infidel in this time is better than the Muslim. One of their shortcomings is they haven’t said the Shahadah. Our people, may Allah protect us, the Shahadah keeps us safe. Otherwise, we will be worse than them. May Allah protect us.
 
-The Messenger of Allah says the truth in what he said or as he said.
+**The Messenger of Allah says the truth in what he said or as he said.**
 
 Ziyadatan ila sharafi’ ‘n-Nabi, sallaLlahu `alayhi wa sallam wa Alihi wa Asahabihi l-kiram, wa ila arwahi jamee’i al Anbiya’i wa l-Mursalin wa Khudama’i sharai’ihim wa ila arwahi al ‘Aimmati al arba’a, wa ila arwahi Mashayyikhina fi t-Tariqati n-Naqshbandiyyati l-Aliyyah, khassatan Imamu t-ṭarīqah wa Ghawthu l-Khaliqah Khwaja Bahauddin Muḥammad al-Uwaisiyi l-Bukhari, Sayyidina Abdul Khaliq al Ghujduwani, Mawlana Shaykh Sharafuddin al Daghestani, Mawlana Shaykh Abdullah al Faiz al Daghestani, Mawlana Shaykh Muḥammad Nazim Adil al Haqqani, wa sai’ri Sadatina wa s-Siddiqiyun, wa man nahnu fi hadratihim wa jiwarihim. To the souls of all our ancestors. To the souls of all Shahīds. For goodness to come and evil to be warded off. For people to come to their senses. Li-Llahi Ta’ala, Al-Fātiḥah.
 
