@@ -7,6 +7,7 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
+import PartialDateField from '../components/search/PartialDateField.astro';
 ---
 
 <BaseLayout
@@ -65,14 +66,8 @@ import Footer from '../components/layout/Footer.astro';
             </select>
           </div>
           <div class="filter-row filter-row-secondary">
-            <label class="date-label" for="filter-date-from">
-              Date from
-              <input type="date" id="filter-date-from" class="filter-date-input" />
-            </label>
-            <label class="date-label" for="filter-date-to">
-              Date to
-              <input type="date" id="filter-date-to" class="filter-date-input" />
-            </label>
+            <PartialDateField id="filter-date-from" label="Date from" />
+            <PartialDateField id="filter-date-to" label="Date to" />
             <button id="clear-filters" class="clear-btn" type="button" aria-label="Clear all filters">Clear filters</button>
           </div>
         </div>
@@ -235,36 +230,6 @@ import Footer from '../components/layout/Footer.astro';
   }
 
   .filter-select:focus-visible {
-    outline: 2px solid var(--color-accent-primary);
-    outline-offset: 2px;
-  }
-
-  .date-label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.75rem;
-    color: var(--color-text-secondary);
-    font-weight: 500;
-    flex: 1 1 150px;
-  }
-
-  .filter-date-input {
-    min-height: 44px;
-    padding: 0.5rem 0.625rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: var(--color-bg-light);
-    color: var(--color-text-primary);
-    font-size: 0.875rem;
-    font-family: inherit;
-    width: 100%;
-  }
-
-  /* Native picker icon/popup follow the site theme */
-  :global(html.dark) .filter-date-input { color-scheme: dark; }
-
-  .filter-date-input:focus-visible {
     outline: 2px solid var(--color-accent-primary);
     outline-offset: 2px;
   }
@@ -471,6 +436,9 @@ import Footer from '../components/layout/Footer.astro';
 </style>
 
 <script>
+  import { makeDateMatcher } from '../lib/partial-date';
+  import { initPartialDateField } from '../lib/partial-date-field';
+
   declare global {
     interface Window {
       zaraz?: { track(event: string, props?: Record<string, unknown>): void };
@@ -510,10 +478,11 @@ import Footer from '../components/layout/Footer.astro';
     results: PFResult[];
     filters: Record<string, Record<string, number>>;
   }
+  type PFFilters = Record<string, string | { any: string[] }>;
   interface PFApi {
     init(): Promise<void>;
     search(query: string, opts?: {
-      filters?: Record<string, string | string[]>;
+      filters?: PFFilters;
       sort?: Record<string, 'asc' | 'desc'>;
     }): Promise<PFSearch>;
   }
@@ -539,8 +508,8 @@ import Footer from '../components/layout/Footer.astro';
   const selCountry  = document.getElementById('filter-country')   as HTMLSelectElement;
   const selCity     = document.getElementById('filter-city')      as HTMLSelectElement;
   const selVenue    = document.getElementById('filter-venue')     as HTMLSelectElement;
-  const inpFromD    = document.getElementById('filter-date-from') as HTMLInputElement;
-  const inpToD      = document.getElementById('filter-date-to')   as HTMLInputElement;
+  const dateFrom    = initPartialDateField(document.getElementById('filter-date-from')!, onDateChange);
+  const dateTo      = initPartialDateField(document.getElementById('filter-date-to')!,   onDateChange);
   const btnClear    = document.getElementById('clear-filters')    as HTMLButtonElement;
   const sortBtns    = document.querySelectorAll<HTMLButtonElement>('.sort-btn[data-sort]');
   const perPageBtns = document.querySelectorAll<HTMLButtonElement>('.sort-btn[data-per-page]');
@@ -555,10 +524,6 @@ import Footer from '../components/layout/Footer.astro';
   const jumpInput   = document.getElementById('page-jump-input')  as HTMLInputElement;
   const pageTotal   = document.getElementById('page-total')       as HTMLSpanElement;
   let totalPages    = 1;
-
-  // Earliest / latest real dates in the archive (1900-01-01 marks "undated").
-  let minDate = '1900-01-01';
-  let maxDate = new Date().toISOString().slice(0, 10);
 
   const urlParams  = new URLSearchParams(window.location.search);
   const urlQ       = urlParams.get('q');
@@ -575,12 +540,12 @@ import Footer from '../components/layout/Footer.astro';
       const res = await fetch('/search-index.json');
       jsonIndex  = (await res.json()) as DiscourseEntry[];
       populateDropdownsFromJson(jsonIndex);
+      // Calendar year range = the archive's dated span (1900-01-01 marks "undated").
       const dated = jsonIndex.map(d => d.date).filter(d => d && !d.startsWith('1900')).sort();
       if (dated.length) {
-        minDate = dated[0];
-        maxDate = dated[dated.length - 1];
+        const [lo, hi] = [dated[0], dated[dated.length - 1]].map(s => s.split('-').map(Number));
+        for (const f of [dateFrom, dateTo]) f.setRange(lo[0], hi[0], { y: hi[0], m: hi[1] });
       }
-      syncDateBounds();
       if (urlSpeaker) selSpeaker.value = urlSpeaker;
       run();
     } catch {
@@ -641,22 +606,11 @@ import Footer from '../components/layout/Footer.astro';
 
   // ── Browse mode — JSON-based, fully synchronous ───────────────────────────
 
-  // Keep the pickers within the archive's range and prevent from > to.
-  function syncDateBounds() {
-    inpFromD.min = minDate;
-    inpFromD.max = inpToD.value || maxDate;
-    inpToD.min   = inpFromD.value || minDate;
-    inpToD.max   = maxDate;
-  }
-
-  // Date inputs give ISO 'YYYY-MM-DD' (or '' when empty/incomplete),
-  // which compare correctly as plain strings.
-  function dateBounds(): { from: string | null; to: string | null } {
-    return { from: inpFromD.value || null, to: inpToD.value || null };
-  }
+  // Partial dates: blank year/month/day parts are wildcards (see lib/partial-date.ts).
+  const dateMatcher = () => makeDateMatcher(dateFrom.get(), dateTo.get());
 
   function applyBrowseFilters(all: DiscourseEntry[]): DiscourseEntry[] {
-    const { from, to } = dateBounds();
+    const matchDate = dateMatcher();
     return all.filter(d => {
       if (selSpeaker.value && !d.speaker.includes(selSpeaker.value))   return false;
       if (selTopic.value   && !d.topic.includes(selTopic.value))       return false;
@@ -664,8 +618,7 @@ import Footer from '../components/layout/Footer.astro';
       if (selCountry.value && d.location_country !== selCountry.value) return false;
       if (selCity.value    && d.location_city    !== selCity.value)     return false;
       if (selVenue.value   && d.location_venue   !== selVenue.value)    return false;
-      if (from !== null    && d.date < from)                            return false;
-      if (to   !== null    && d.date > to)                              return false;
+      if (matchDate        && !matchDate(d.date))                       return false;
       return true;
     });
   }
@@ -691,50 +644,24 @@ import Footer from '../components/layout/Footer.astro';
 
   // ── Search mode — Pagefind, async ─────────────────────────────────────────
 
-  function buildPFFilters(): Record<string, string | string[]> {
-    const f: Record<string, string | string[]> = {};
+  // Returns null when the date filter matches nothing in the archive.
+  function buildPFFilters(): PFFilters | null {
+    const f: PFFilters = {};
     if (selSpeaker.value) f.speaker = selSpeaker.value;
     if (selTopic.value)   f.topic   = selTopic.value;
     if (selType.value)    f.type    = selType.value;
     if (selCountry.value) f.country = selCountry.value;
     if (selCity.value)    f.city    = selCity.value;
     if (selVenue.value)   f.venue   = selVenue.value;
-    const { from, to } = dateBounds();
-    if (from !== null || to !== null) {
-      // Pagefind filters are exact-match, so a date range becomes "any of these
-      // months". Day-level precision at the edges is handled in runPFSearch.
-      f.month = monthsBetween((from ?? '1900-01-01').slice(0, 7), (to ?? maxDate).slice(0, 7));
+    const matchDate = dateMatcher();
+    if (matchDate && jsonIndex) {
+      // Pagefind filters are exact-match, so the wildcard pattern is resolved
+      // against the archive's own dates and sent as "any of these dates".
+      const dates = [...new Set(jsonIndex.map(d => d.date).filter(matchDate))];
+      if (!dates.length) return null;
+      f.date = { any: dates };
     }
     return f;
-  }
-
-  function monthsBetween(lo: string, hi: string): string[] {
-    const out: string[] = [];
-    let [y, m] = lo.split('-').map(Number);
-    const [hy, hm] = hi.split('-').map(Number);
-    while (y < hy || (y === hy && m <= hm)) {
-      out.push(`${y}-${String(m).padStart(2, '0')}`);
-      if (++m > 12) { m = 1; y++; }
-    }
-    return out;
-  }
-
-  // IDs of results inside a boundary month but outside the exact day range.
-  // Only the (small) boundary-month result sets have their data loaded.
-  async function edgeExclusions(api: PFApi, query: string): Promise<Set<string>> {
-    const { from, to } = dateBounds();
-    const exclude = new Set<string>();
-    const edges: Array<{ month: string; out: (date: string) => boolean }> = [];
-    if (from && !from.endsWith('-01')) edges.push({ month: from.slice(0, 7), out: d => d < from });
-    if (to) edges.push({ month: to.slice(0, 7), out: d => d > to });
-
-    for (const { month, out } of edges) {
-      const filters = { ...buildPFFilters(), month };
-      const res = await api.search(query, { filters });
-      const data = await Promise.all(res.results.map(async r => ({ id: r.id, d: await r.data() })));
-      for (const { id, d } of data) if (d.meta.date && out(d.meta.date)) exclude.add(id);
-    }
-    return exclude;
   }
 
   function buildPFSort(): Record<string, 'asc' | 'desc'> | undefined {
@@ -763,12 +690,10 @@ import Footer from '../components/layout/Footer.astro';
 
     isSearchMode = true;
     try {
-      const [search, exclude] = await Promise.all([
-        pf.search(query, { filters: buildPFFilters(), sort: buildPFSort() }),
-        edgeExclusions(pf, query),
-      ]);
+      const filters = buildPFFilters();
+      const search  = filters ? await pf.search(query, { filters, sort: buildPFSort() }) : null;
       if (serial !== pfSerial) return; // a newer search has started; discard this result
-      pfItems = exclude.size ? search.results.filter(r => !exclude.has(r.id)) : search.results;
+      pfItems = search ? search.results : [];
       currentPage = 1;
       await renderPage();
     } catch {
@@ -958,10 +883,13 @@ import Footer from '../components/layout/Footer.astro';
     sel.addEventListener('change', () => { currentPage = 1; run(); });
   });
 
-  [inpFromD, inpToD].forEach(inp => {
-    // 'change' fires once a full valid date is picked or typed (not per keystroke).
-    inp.addEventListener('change', () => { syncDateBounds(); currentPage = 1; run(); });
-  });
+  // Date fields report every effective change (each keystroke that alters the
+  // parsed date). Short debounce keeps fast typing smooth while staying live.
+  let dateDebounce: ReturnType<typeof setTimeout>;
+  function onDateChange() {
+    clearTimeout(dateDebounce);
+    dateDebounce = setTimeout(() => { currentPage = 1; run(); }, 150);
+  }
 
   btnClear.addEventListener('click', () => {
     inpText.value    = '';
@@ -971,9 +899,9 @@ import Footer from '../components/layout/Footer.astro';
     selCountry.value = '';
     selCity.value    = '';
     selVenue.value   = '';
-    inpFromD.value   = '';
-    inpToD.value     = '';
-    syncDateBounds();
+    dateFrom.clear();
+    dateTo.clear();
+    clearTimeout(dateDebounce);
     refreshCityVenue();
     currentPage = 1;
     run();
